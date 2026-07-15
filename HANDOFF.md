@@ -2,6 +2,13 @@
 
 This file is for a fresh Claude Code session picking up this project with no prior conversation memory. Read this fully before touching anything. There is also a persistent auto-memory system for this project directory (separate from this repo) that a Claude session may already have access to — this file is the authoritative, explicit handoff regardless.
 
+## Latest session update (2026-07-15)
+
+- **The project is now version-controlled on GitHub.** The full `app/` (696 files) was committed — it had never been in git before; the repo only tracked a dead legacy root-level SPA. Pushed to a **new private repo `github.com/deekshitvegi/vkt-services-website`** (remote `origin`). The old static Pages repo remote was renamed `pages-legacy` and left untouched. Commit going forward is normal; push to `origin`.
+- **Product comparison feature: DONE and verified** (see `app/src/components/vkt/product-compare.tsx` + wiring in `products-catalog.tsx`). Best Buy-style: a Compare checkbox on every card (max 4), a floating glass tray, and a side-by-side overlay with a sticky header/label column, unioned datasheet specs (honest "—" for gaps), dual-theme, mobile horizontal-scroll. Verified desktop+mobile, dark+light, spec-rich and spec-poor products.
+- **Real datasheets: 4 more added** (Motorola R2, Motorola XiR P6600i, XiR P6620i, Kenwood NX-1200), each content-verified before hosting. **Generated fallback is now 118 products** (was 122). The brochure-fetch tooling (curl + PyMuPDF verify) is confirmed working in this environment.
+- **3D previews: recommendation delivered to the user, awaiting their pick** on which additional handhelds to generate (candidates: Motorola R2, Hytera HP688, HP608, HP508, Kenwood NX-32 Series, one TETRA e.g. PT890Ex, one mobile e.g. Hytera MD658). Generation not started — must confirm with user first (cost + the "tell before using" rule). PNC380/TLK100 bulkiness still unresolved (needs multi-image generation).
+
 ## 1. Original goal
 
 Build a premium marketing + product-catalog website for **VKT Services**, a Secunderabad (Telangana, India) two-way-radio / communications company owned by the user's father, in business since 2008. The user is non-technical-by-trade but hands-on and detail-oriented about visual/UX quality; they review everything visually and give direct, specific feedback.
