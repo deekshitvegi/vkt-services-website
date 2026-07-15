@@ -1,0 +1,13 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "vkt-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/Users/deeks/Downloads/vkt-services-website/app/scripts/dev-preview.mjs"
+      ],
+      "port": 5173
+    }
+  ]
+}

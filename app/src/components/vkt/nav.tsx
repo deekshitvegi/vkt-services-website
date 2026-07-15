@@ -1,0 +1,63 @@
+/* VKT top nav — glass bar, real logo mark, tab links (lg+), theme toggle and a
+ * "Talk to us" CTA. Below lg the tab links are hidden and navigation is handled
+ * by the floating bottom tab bar (MobileTabBar) — no hamburger. */
+import { Link } from "@tanstack/react-router";
+import { ThemeToggle } from "./chrome";
+
+const TABS = [
+  { label: "Products", to: "/products" },
+  { label: "Solutions", to: "/solutions" },
+  { label: "Support", to: "/support" },
+  { label: "About", to: "/about" },
+  { label: "Contact", to: "/contact" },
+] as const;
+
+export function Nav() {
+  return (
+    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6">
+      <div className="glass mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link to="/" className="flex items-center gap-3">
+          <img
+            src="/assets/vkt-logo.png"
+            alt="VKT Services"
+            width={34}
+            height={34}
+            className="h-[34px] w-[34px] object-contain"
+            draggable={false}
+          />
+          <span className="text-[15px] font-semibold tracking-[0.14em] uppercase">
+            VKT<span style={{ color: "var(--vkt-red)" }}> Services</span>
+          </span>
+        </Link>
+
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+          {TABS.map((t) => (
+            <Link
+              key={t.label}
+              to={t.to}
+              className="rounded-full px-4 py-2 text-[13.5px] font-medium transition-colors duration-200 hover:bg-[var(--vkt-red-soft)]"
+              style={{ color: "var(--vkt-text-muted)" }}
+              activeProps={{ style: { color: "var(--vkt-text)" } }}
+            >
+              {t.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Link
+            to="/contact"
+            className="hidden items-center rounded-full px-5 py-2.5 text-[13.5px] font-semibold text-white transition-transform duration-200 hover:scale-[1.04] active:scale-95 sm:inline-flex"
+            style={{
+              background: "var(--vkt-red)",
+              boxShadow: "0 4px 20px rgba(176,30,36,0.35)",
+            }}
+          >
+            Talk to us
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}

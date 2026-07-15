@@ -1,0 +1,17 @@
+{
+  "name": "@higgsfield/quanta",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": ["*.css"],
+  "exports": {
+    "./button": "./button.ts",
+    "./not-found": "./not-found.tsx",
+    "./icon": "./icon.ts",
+    "./tailwind.css": "./tailwind.css"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-dom": "*"
+  }
+}

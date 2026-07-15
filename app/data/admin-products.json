@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "patches": {
+    "test-new-radio": {
+      "deleted": true
+    }
+  }
+}

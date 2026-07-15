@@ -1,0 +1,60 @@
+/*
+ * Local self-host shim for `@higgsfield/quanta/tailwind.css`.
+ *
+ * The real Quanta stylesheet defines the `--hf-color-*` design tokens that
+ * styles.css maps into shadcn color aliases (the `@theme inline` block) and a
+ * family of `q-*` utilities. Only a handful of those tokens/utilities are used
+ * by the shipped scaffold (the __root 404 / error pages) — the VKT marketing
+ * pages use the `--vkt-*` tokens and `.glass` material directly. We bridge the
+ * `--hf-color-*` tokens onto the VKT palette so they inherit the theme switch,
+ * and define the few `q-*` utilities the scaffold references.
+ */
+
+:root {
+  --hf-color-background-primary: var(--vkt-bg);
+  --hf-color-background-secondary: var(--vkt-bg-elevated);
+  --hf-color-background-tertiary: var(--vkt-bg-elevated);
+  --hf-color-text-primary: var(--vkt-text);
+  --hf-color-text-secondary: var(--vkt-text-muted);
+  --hf-color-button-brand: var(--vkt-red);
+  --hf-color-button-label-brand: #ffffff;
+  --hf-color-overlay-hover: var(--vkt-red-soft);
+  --hf-color-state-error-bg: var(--vkt-red-soft);
+  --hf-color-state-error-fg: var(--vkt-red-hot);
+  --hf-color-border-default: var(--vkt-line);
+  --hf-color-border-focus: var(--vkt-red-hot);
+
+  --hf-color-lime-500: #84cc16;
+  --hf-color-pink-500: #ec4899;
+  --hf-color-blue-500: #3b82f6;
+  --hf-color-yellow-500: #eab308;
+  --hf-color-purple-500: #a855f7;
+}
+
+/* Minimal q-* utilities referenced by the __root scaffold pages. */
+@utility bg-q-background-primary {
+  background-color: var(--vkt-bg);
+}
+@utility text-q-text-primary {
+  color: var(--vkt-text);
+}
+@utility text-q-text-secondary {
+  color: var(--vkt-text-muted);
+}
+@utility text-q-title-lg-semi-bold {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+@utility text-q-title-md-semi-bold {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+@utility text-q-body-sm-regular {
+  font-size: 0.875rem;
+  line-height: 1.35rem;
+  font-weight: 400;
+}

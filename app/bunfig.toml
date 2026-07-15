@@ -1,0 +1,6 @@
+[install]
+# 24h supply-chain guard: skip package versions published less than a day ago.
+minimumReleaseAge = 86400
+# Flat node_modules (like npm) — Vite v7 SSR can't evaluate bun's default
+# isolated `.bun` symlink store (React's CJS entry throws "module is not defined").
+linker = "hoisted"
