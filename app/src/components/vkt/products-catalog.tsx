@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { TiltCard } from "./chrome";
 import { ClientOnly, SmoothScrollBox } from "./motion";
 import { ModelViewer } from "./model-viewer";
-import { CompareTray, CompareOverlay, MAX_COMPARE } from "./product-compare";
+import { CompareStrip, CompareOverlay, MAX_COMPARE } from "./product-compare";
 import {
   categoriesForList,
   categoryCount,
@@ -751,6 +751,18 @@ export function ProductsCatalog({ products }: { products: Product[] }) {
               })}
             </div>
           ) : null}
+
+          {/* comparison selection — visible thumbnails, lives in the sticky bar
+              so it never fights the phone tab bar / chat button at the bottom */}
+          <CompareStrip
+            selected={compareProducts}
+            onOpen={() => setCompareOpen(true)}
+            onRemove={removeFromCompare}
+            onClear={() => {
+              setCompareIds([]);
+              setCompareOpen(false);
+            }}
+          />
         </div>
       </div>
 
@@ -805,16 +817,8 @@ export function ProductsCatalog({ products }: { products: Product[] }) {
         <ProductDetail product={open} products={products} onClose={() => setOpenId(null)} onOpen={setOpenId} />
       ) : null}
 
-      {/* comparison: floating tray + side-by-side overlay */}
-      <CompareTray
-        selected={compareProducts}
-        onOpen={() => setCompareOpen(true)}
-        onRemove={removeFromCompare}
-        onClear={() => {
-          setCompareIds([]);
-          setCompareOpen(false);
-        }}
-      />
+      {/* comparison: side-by-side overlay (selection UI is the CompareStrip in
+          the sticky filter bar above) */}
       {compareOpen && compareProducts.length >= 2 ? (
         <CompareOverlay
           selected={compareProducts}
