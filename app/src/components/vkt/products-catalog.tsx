@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { TiltCard } from "./chrome";
 import { ClientOnly, SmoothScrollBox } from "./motion";
 import { ModelViewer } from "./model-viewer";
+import { CompareTray, CompareOverlay, MAX_COMPARE } from "./product-compare";
 import {
   categoriesForList,
   categoryCount,
@@ -118,17 +119,23 @@ function ProductCard({
   product,
   onOpen,
   eager,
+  comparing,
+  onToggleCompare,
+  compareDisabled,
 }: {
   product: Product;
   onOpen: (id: string) => void;
   eager: boolean;
+  comparing: boolean;
+  onToggleCompare: () => void;
+  compareDisabled: boolean;
 }) {
   return (
-    <TiltCard className="glass glass-glow h-full" maxTilt={6}>
+    <TiltCard className="glass glass-glow relative flex h-full flex-col" maxTilt={6}>
       <button
         type="button"
         onClick={() => onOpen(product.id)}
-        className="group flex h-full w-full flex-col rounded-[26px] p-4 text-left"
+        className="group flex flex-1 flex-col px-4 pb-2 pt-4 text-left"
       >
         <div className="relative h-40 rounded-[18px] sm:h-44">
           <ProductStage
@@ -190,6 +197,39 @@ function ProductCard({
           </span>
         </div>
       </button>
+
+      {/* compare toggle — sibling of the open-detail button (never nested) */}
+      <div className="px-4 pb-4">
+        <button
+          type="button"
+          onClick={onToggleCompare}
+          disabled={compareDisabled}
+          aria-pressed={comparing}
+          title={compareDisabled ? `Compare up to ${MAX_COMPARE} products at a time` : undefined}
+          className="flex w-full items-center justify-center gap-2 rounded-full px-3 py-2 text-[12px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45"
+          style={
+            comparing
+              ? { background: "var(--vkt-red-soft)", color: "var(--vkt-red-hot)" }
+              : { color: "var(--vkt-text-faint)", border: "1px solid var(--vkt-line)" }
+          }
+        >
+          <span
+            className="flex h-4 w-4 items-center justify-center rounded-[5px]"
+            style={
+              comparing
+                ? { background: "var(--vkt-red)", color: "#fff" }
+                : { border: "1.5px solid var(--vkt-text-faint)" }
+            }
+          >
+            {comparing ? (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-2.5 w-2.5">
+                <path d="M20 6L9 17l-5-5" />
+              </svg>
+            ) : null}
+          </span>
+          {comparing ? "Added to compare" : "Compare"}
+        </button>
+      </div>
     </TiltCard>
   );
 }
@@ -587,6 +627,34 @@ export function ProductsCatalog({ products }: { products: Product[] }) {
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
 
+  // Comparison selection (Best Buy-style). Stored as ids so it survives filter
+  // changes; stale ids (e.g. after an admin edit) drop out when we resolve them.
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+
+  const compareProducts = useMemo(
+    () => compareIds.map((id) => getProduct(products, id)).filter((p): p is Product => Boolean(p)),
+    [compareIds, products],
+  );
+
+  function toggleCompare(id: string) {
+    setCompareIds((prev) =>
+      prev.includes(id)
+        ? prev.filter((x) => x !== id)
+        : prev.length >= MAX_COMPARE
+          ? prev
+          : [...prev, id],
+    );
+  }
+
+  function removeFromCompare(id: string) {
+    setCompareIds((prev) => {
+      const next = prev.filter((x) => x !== id);
+      if (next.length < 2) setCompareOpen(false); // nothing left to compare
+      return next;
+    });
+  }
+
   // Tabs follow the live data: known categories first, then admin-created ones.
   const categoryTabs = useMemo(
     () => [
@@ -699,7 +767,15 @@ export function ProductsCatalog({ products }: { products: Product[] }) {
       {results.length > 0 ? (
         <div className="mx-auto mt-4 grid max-w-6xl grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {results.map((p, i) => (
-            <ProductCard key={p.id} product={p} onOpen={setOpenId} eager={i < 8} />
+            <ProductCard
+              key={p.id}
+              product={p}
+              onOpen={setOpenId}
+              eager={i < 8}
+              comparing={compareIds.includes(p.id)}
+              onToggleCompare={() => toggleCompare(p.id)}
+              compareDisabled={!compareIds.includes(p.id) && compareIds.length >= MAX_COMPARE}
+            />
           ))}
         </div>
       ) : (
@@ -727,6 +803,24 @@ export function ProductsCatalog({ products }: { products: Product[] }) {
 
       {open ? (
         <ProductDetail product={open} products={products} onClose={() => setOpenId(null)} onOpen={setOpenId} />
+      ) : null}
+
+      {/* comparison: floating tray + side-by-side overlay */}
+      <CompareTray
+        selected={compareProducts}
+        onOpen={() => setCompareOpen(true)}
+        onRemove={removeFromCompare}
+        onClear={() => {
+          setCompareIds([]);
+          setCompareOpen(false);
+        }}
+      />
+      {compareOpen && compareProducts.length >= 2 ? (
+        <CompareOverlay
+          selected={compareProducts}
+          onClose={() => setCompareOpen(false)}
+          onRemove={removeFromCompare}
+        />
       ) : null}
     </div>
   );
