@@ -216,6 +216,14 @@ const FORCE_ORIGINAL_IMAGE = new Set([
   "receiver-multicoupler",
   "chargers",
   "earphones",
+  // Base stations / infrastructure — light-grey or diagram artwork that rembg
+  // shredded (floating fragments, emptied bodies). Originals are clean.
+  "hytera-dib-r5-advanced",
+  "hytera-accessnet-t-ip-smart",
+  "hytera-ds-6250s-dmr-trunking-cube-base-station",
+  "motorola-ipsc",
+  "motorola-linked-cap-plus",
+  "battery",
 ]);
 
 // rembg sometimes returns an almost-empty PNG when it removes the whole
