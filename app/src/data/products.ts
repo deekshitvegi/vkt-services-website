@@ -118,6 +118,9 @@ const OVERRIDES: Record<string, Partial<Product>> = {
   "motorola-r7": {
     tagline: "MOTOTRBO Next Generation Digital Radio",
     classification: "Handheld | Digital | DMR",
+    // Rebuilt from Motorola's official R7 FKP photos (front, 3/4 left, 3/4
+    // right, back) via multi-image reconstruction — replaces the earlier
+    // single-photo model. Ours is the full-keypad (FKP) variant.
     model3d: "/assets/products/models/motorola-r7.glb",
     model3dApprox: true,
     description:
