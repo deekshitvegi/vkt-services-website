@@ -153,6 +153,36 @@ const OVERRIDES: Record<string, Partial<Product>> = {
     related: ["hytera-hp788", "motorola-xir-p6620i", "kenwood-nx-32-series"],
   },
 
+  "motorola-r2": {
+    tagline: "MOTOTRBO Everyday Workhorse Radio",
+    classification: "Handheld | Digital & Analog | DMR",
+    // 3D preview generated from Motorola's official R2 photos (front, side,
+    // back, 3/4) via multi-image reconstruction — approximate, labelled as such.
+    model3d: "/assets/products/models/motorola-r2.glb",
+    model3dApprox: true,
+    description:
+      "The Motorola MOTOTRBO R2 is a durable, lightweight everyday workhorse that keeps teams connected with loud, clear audio and dependable range. It runs in both digital (DMR) and analog modes, so it slots into an existing fleet or starts a new one, and it is built to take the knocks of factories, work sites and landscaping crews.",
+    highlights: [
+      { title: "Digital and analog", description: "Operates in DMR digital and analog FM, an easy step up from older analog radios that protects your existing investment." },
+      { title: "Loud, clear audio", description: "A powerful front-firing speaker keeps voices intelligible in dusty factories, busy sites and other noisy environments." },
+      { title: "Rugged and sealed", description: "IP55 rated against dust and water and built to MIL-STD-810 standards, ready for daily wear and tear." },
+      { title: "Simple to use", description: "Two programmable buttons and clear channel controls make it easy for any team member to pick up and operate." },
+    ],
+    specs: [
+      {
+        group: "General",
+        items: [
+          { label: "Modes", value: "Digital (DMR) & Analog" },
+          { label: "Channels", value: "64" },
+          { label: "Programmable buttons", value: "2" },
+          { label: "Ingress protection", value: "IP55" },
+          { label: "Standard", value: "MIL-STD-810" },
+        ],
+      },
+    ],
+    related: ["motorola-r7", "hytera-hp508", "kenwood-nx-1200"],
+  },
+
   "kenwood-nx-1200": {
     tagline: "NEXEDGE Multi-Protocol Digital Radio",
     classification: "Handheld | Digital | NXDN/DMR",
