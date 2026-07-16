@@ -9,6 +9,7 @@
  * it will replace GENERATED_PRODUCTS as the source while keeping these types.
  */
 import { GENERATED_PRODUCTS } from "./products.generated";
+import { GENERIC_INFO } from "./products.generic";
 
 /** The categories the catalog ships with. Admin can create more, so a stored
  *  category is just a free string — this const only fixes the known defaults
@@ -588,8 +589,13 @@ const OVERRIDES: Record<string, Partial<Product>> = {
 
 /* ------------------------------- catalog -------------------------------- */
 
+/* Generic category info (Antenna & RF parts, Accessories) fills in the entries
+ * that are a product *type* rather than a named model; the hand-written
+ * OVERRIDES above win wherever both define a product. */
+const ALL_OVERRIDES: Record<string, Partial<Product>> = { ...GENERIC_INFO, ...OVERRIDES };
+
 export const PRODUCTS: Product[] = GENERATED_PRODUCTS.map((p) =>
-  OVERRIDES[p.id] ? { ...p, ...OVERRIDES[p.id] } : p,
+  ALL_OVERRIDES[p.id] ? { ...p, ...ALL_OVERRIDES[p.id] } : p,
 );
 
 export const CATEGORY_ORDER: Category[] = [...KNOWN_CATEGORIES];
