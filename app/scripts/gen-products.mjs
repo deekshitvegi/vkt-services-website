@@ -208,11 +208,31 @@ function findGeneratedImage(slug) {
   return null;
 }
 
+// Slugs whose background-removed cutout came out WORSE than the original photo
+// (rembg ate part of the product — a mounting panel, a light-coloured body,
+// etc.). Force these back to the original, which is a real photo on a white
+// background and reads fine on the light tile. Extend as more are found.
+const FORCE_ORIGINAL_IMAGE = new Set([
+  "receiver-multicoupler",
+  "chargers",
+  "earphones",
+]);
+
+// rembg sometimes returns an almost-empty PNG when it removes the whole
+// product (e.g. hytera-dib-r5-outdoor came out ~600 bytes). Anything this small
+// is a broken cutout, not a product — fall back to the original.
+const MIN_CLEAN_BYTES = 3000;
+
 // Background-removed cutout produced by clean-images.py (preferred, so every
-// product reads consistently on the light tile). Always a .png.
+// product reads consistently on the light tile). Always a .png. Returns null
+// (→ caller falls back to the original photo) when the cutout is force-listed
+// or came out broken/empty.
 function findCleanImage(slug) {
+  if (FORCE_ORIGINAL_IMAGE.has(slug)) return null;
   const p = path.join(OUT_IMAGE_CLEAN_DIR, slug + ".png");
-  return fs.existsSync(p) ? `/assets/products/clean/${slug}.png` : null;
+  if (!fs.existsSync(p)) return null;
+  if (fs.statSync(p).size < MIN_CLEAN_BYTES) return null; // broken cutout
+  return `/assets/products/clean/${slug}.png`;
 }
 
 function findGeneratedBrochure(slug) {
