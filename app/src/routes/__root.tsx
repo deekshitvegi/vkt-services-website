@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { MobileTabBar } from "../components/vkt/mobile-tab-bar";
 import { ChatWidget } from "../components/vkt/chat-widget";
 import { GlassFilter } from "../components/vkt/glass-filter";
+import { Nav } from "../components/vkt/nav";
 import { reportHiggsfieldError } from "../lib/higgsfield-error-reporting";
 // Page metadata (browser <title>/favicon + social og: tags) committed into the
 // repo by the marketplace meta API and read at BUILD time — no runtime fetch.
@@ -211,6 +212,10 @@ function RootComponent() {
       {/* Refraction filter for the liquid-glass material — defined once, pulled
           in by .glass-ios's backdrop-filter. */}
       <GlassFilter />
+      {/* Top nav lives at the ROOT for the same reason MobileTabBar does: if it
+          re-mounts per route, the gliding pill is a brand-new element every
+          navigation and can only snap into place — it can never glide. */}
+      <Nav />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       {/* Phone tab bar lives at the ROOT (not inside per-route <Nav>) so it

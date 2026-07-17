@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ClientOnly, SmoothScroll } from "../components/vkt/motion";
 import { CursorGlow, Magnetic, TiltCard } from "../components/vkt/chrome";
-import { Nav } from "../components/vkt/nav";
 import { ScrollFilm } from "../components/vkt/scroll-film";
 import { StatStrip } from "../components/vkt/stat-strip";
 import {
@@ -94,8 +93,6 @@ function Index() {
         <CursorGlow />
         <SignalMeter />
       </ClientOnly>
-
-      <Nav />
 
       {/* ============ HERO (split: text left, tower right) ============ */}
       <section className="relative flex min-h-[100svh] items-center px-6 pt-28 pb-20">

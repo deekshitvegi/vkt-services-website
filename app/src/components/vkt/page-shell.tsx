@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { ClientOnly, SmoothScroll } from "./motion";
 import { CursorGlow } from "./chrome";
 import { SignalMeter, WordRise } from "./scroll-effects";
-import { Nav } from "./nav";
 import { SiteFooter } from "./site-footer";
 
 export function PageShell({ children }: { children: ReactNode }) {
@@ -16,7 +15,6 @@ export function PageShell({ children }: { children: ReactNode }) {
         <CursorGlow />
         <SignalMeter />
       </ClientOnly>
-      <Nav />
       <main>{children}</main>
       <SiteFooter />
     </div>

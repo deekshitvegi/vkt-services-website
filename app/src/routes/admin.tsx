@@ -4,7 +4,6 @@
  * session); the page itself carries no secrets and is noindexed. */
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Nav } from "../components/vkt/nav";
 import {
   categoriesForList,
   type Category,
@@ -1099,7 +1098,6 @@ function AdminPage() {
 
   return (
     <div className="relative min-h-[100svh] overflow-x-clip">
-      <Nav />
       {state === "loading" ? (
         <div className="flex min-h-[70svh] items-center justify-center">
           <p className="font-mono text-xs tracking-[0.3em]" style={{ color: "var(--vkt-text-faint)" }}>

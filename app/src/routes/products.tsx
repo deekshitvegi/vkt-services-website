@@ -3,7 +3,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { ClientOnly, SmoothScroll } from "../components/vkt/motion";
 import { CursorGlow } from "../components/vkt/chrome";
 import { SignalMeter, WordRise } from "../components/vkt/scroll-effects";
-import { Nav } from "../components/vkt/nav";
 import { ProductsCatalog } from "../components/vkt/products-catalog";
 import { SiteFooter } from "../components/vkt/site-footer";
 
@@ -39,8 +38,6 @@ function Products() {
         <CursorGlow />
         <SignalMeter />
       </ClientOnly>
-
-      <Nav />
 
       {/* ============ HERO ============ */}
       <section className="relative px-6 pt-32 pb-6 sm:pt-36">

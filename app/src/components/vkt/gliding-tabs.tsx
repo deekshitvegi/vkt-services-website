@@ -35,9 +35,20 @@ export type GlideTab = {
 const isBrowser = typeof window !== "undefined";
 const useIsoLayoutEffect = isBrowser ? useLayoutEffect : useEffect;
 
-/** iOS-ish glide: quick to leave, soft to settle. */
-const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const DRAG_THRESHOLD = 6;
+
+/* Spring + squash-and-stretch, so the pill reads like a waterdrop sliding on
+ * glass rather than a box on a fixed easing curve:
+ *  - STIFFNESS/DAMPING give it weight — it overshoots slightly and settles.
+ *  - While travelling fast it ELONGATES along the direction of travel (surface
+ *    tension) and thins vertically to conserve volume, then relaxes round again.
+ * A CSS transition can't do this: the stretch has to come from live velocity. */
+const STIFFNESS = 0.16;
+const DAMPING = 0.74;
+const STRETCH_PER_PX = 0.018; // velocity -> elongation
+const MAX_STRETCH = 0.3;
+const VOLUME = 0.55; // how much of the stretch is paid back vertically
+const REST = 0.1; // px/frame below which the loop parks
 
 function prefersReducedMotion() {
   return isBrowser && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -70,28 +81,86 @@ export function GlidingTabs({
   );
 
   const listRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
-  const [box, setBox] = useState<{ x: number; w: number } | null>(null);
+  const [visible, setVisible] = useState(false);
   const [preview, setPreview] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
 
   const shown = preview ?? matchIndex;
 
+  /* ------------------- spring: the liquid part ------------------------- */
+  // Live physics state. Kept in refs so the rAF loop never re-renders React.
+  const cur = useRef({ x: 0, w: 0, vx: 0, vw: 0 });
+  const target = useRef({ x: 0, w: 0 });
+  const raf = useRef(0);
+  const primed = useRef(false);
+
+  const paint = useCallback(() => {
+    const el = pillRef.current;
+    if (!el) return;
+    const s = cur.current;
+    // Elongate along travel, thin vertically to conserve volume — a drop
+    // being dragged across glass. Both relax to 1 as it settles.
+    const stretch = Math.min(Math.abs(s.vx) * STRETCH_PER_PX, MAX_STRETCH);
+    const sx = 1 + stretch;
+    const sy = 1 - stretch * VOLUME;
+    el.style.width = `${s.w}px`;
+    el.style.transform = `translate3d(${s.x}px,0,0) scaleX(${sx}) scaleY(${sy})`;
+  }, []);
+
+  const tick = useCallback(() => {
+    const s = cur.current;
+    const t = target.current;
+    s.vx = (s.vx + (t.x - s.x) * STIFFNESS) * DAMPING;
+    s.vw = (s.vw + (t.w - s.w) * STIFFNESS) * DAMPING;
+    s.x += s.vx;
+    s.w += s.vw;
+    paint();
+    const settled =
+      Math.abs(t.x - s.x) < REST &&
+      Math.abs(s.vx) < REST &&
+      Math.abs(t.w - s.w) < REST &&
+      Math.abs(s.vw) < REST;
+    if (settled) {
+      s.x = t.x;
+      s.w = t.w;
+      s.vx = 0;
+      s.vw = 0;
+      paint();
+      raf.current = 0;
+      return;
+    }
+    raf.current = requestAnimationFrame(tick);
+  }, [paint]);
+
   const measure = useCallback(() => {
     const list = listRef.current;
     const el = shown >= 0 ? itemRefs.current[shown] : null;
     if (!list || !el) {
-      setBox(null);
+      setVisible(false);
       return;
     }
     const l = list.getBoundingClientRect();
     const e = el.getBoundingClientRect();
-    setBox({ x: e.left - l.left, w: e.width });
-  }, [shown]);
+    target.current = { x: e.left - l.left, w: e.width };
+    setVisible(true);
+
+    // First paint (or reduced motion): snap, don't fling in from 0.
+    if (!primed.current || prefersReducedMotion()) {
+      primed.current = true;
+      cur.current = { ...target.current, vx: 0, vw: 0 };
+      paint();
+      return;
+    }
+    if (!raf.current) raf.current = requestAnimationFrame(tick);
+  }, [shown, paint, tick]);
 
   useIsoLayoutEffect(() => {
     measure();
   }, [measure, pathname, tabs.length]);
+
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
   // Keep the pill glued to its tab through resizes / font loads.
   useEffect(() => {
@@ -167,13 +236,6 @@ export function GlidingTabs({
     if (i >= 0 && i !== matchIndex) router.navigate({ to: tabs[i].to });
   }
 
-  const reduced = prefersReducedMotion();
-  const transition = reduced
-    ? "none"
-    : dragging
-      ? `transform 120ms linear, width 120ms linear`
-      : `transform 420ms ${EASE}, width 420ms ${EASE}`;
-
   return (
     <div
       ref={listRef}
@@ -184,20 +246,19 @@ export function GlidingTabs({
       onPointerCancel={commit}
       style={{ touchAction: "pan-y" }}
     >
-      {/* the gliding pill — sits behind the tabs */}
-      {box ? (
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute left-0 top-0 h-full ${indicatorClassName}`}
-          style={{
-            transform: `translate3d(${box.x}px, 0, 0)`,
-            width: box.w,
-            transition,
-            willChange: "transform, width",
-            ...indicatorStyle,
-          }}
-        />
-      ) : null}
+      {/* The pill — position/width/stretch are driven every frame by the spring
+          loop above, NOT by a CSS transition (a transition can't stretch it by
+          velocity). Hidden until measured so it never flings in from x=0. */}
+      <div
+        ref={pillRef}
+        aria-hidden="true"
+        className={`pointer-events-none absolute left-0 top-0 h-full ${indicatorClassName}`}
+        style={{
+          willChange: "transform, width",
+          visibility: visible ? "visible" : "hidden",
+          ...indicatorStyle,
+        }}
+      />
 
       {tabs.map((t, i) => {
         const active = i === shown;
