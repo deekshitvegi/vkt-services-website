@@ -363,15 +363,14 @@
       inset -1px 0 1px rgba(255, 255, 255, 0.09);
   }
   /* refractive rim: 1px gradient border that reads like a lensed glass edge */
-  /* Edge refraction / dispersion.
-     NOTE: true backdrop refraction is not possible on the web today — no engine
-     honours an SVG filter inside backdrop-filter (Chromium parses the url()
-     and silently ignores it), and there is no way to sample the backdrop.
-     What IS real about glass at a curved edge: light compresses and the colour
-     channels separate. So we fake exactly that where it actually shows — the
-     rim — with a warm fringe on one side and a cool fringe on the other, plus a
-     tighter inner lens line. Subtle by design; it should read as glass, not as
-     a coloured border. */
+  /* Edge refraction / dispersion on the BARS.
+     Real per-pixel refraction lives on the tab pill (see liquid-lens.tsx:
+     modern Chromium honours SVG filters in backdrop-filter; Safari/Firefox
+     don't). The bars themselves get the cheap physical cue instead: at a
+     curved glass edge light compresses and the colour channels separate, so
+     the rim carries a warm fringe on one side, a cool fringe on the other,
+     and a tighter inner lens line. Subtle by design; it should read as glass,
+     not as a coloured border. */
   .glass-ios {
     box-shadow:
       0 2px 8px rgba(0, 0, 0, 0.25),

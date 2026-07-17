@@ -89,13 +89,12 @@ export function GlidingTabs({
   const [preview, setPreview] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
 
-  /* The lens: the row is refracted through a capsule-shaped displacement map
-   * parked at the pill. offsetRef slides that capsule every frame. Dimensions
-   * are the TARGET tab's, so the map is rebuilt only when you change tab, never
-   * mid-animation. */
+  /* The lens: the pill carries a backdrop-filter with a capsule-shaped
+   * displacement map, so whatever sits behind it (the label) is refracted
+   * through it. Dimensions are the TARGET tab's, so the map is rebuilt only
+   * when you change tab, never mid-animation. */
   const rawId = useId().replace(/[^a-zA-Z0-9]/g, "");
   const filterId = `vkt-lens-${rawId}`;
-  const offsetRef = useRef<SVGFEOffsetElement | null>(null);
   const [pillDims, setPillDims] = useState({ w: 0, h: 0 });
 
   const shown = preview ?? matchIndex;
@@ -118,8 +117,6 @@ export function GlidingTabs({
     const sy = 1 - stretch * VOLUME;
     el.style.width = `${s.w}px`;
     el.style.transform = `translate3d(${s.x}px,0,0) scaleX(${sx}) scaleY(${sy})`;
-    // Slide the refraction capsule with the pill (attribute poke — no re-render).
-    offsetRef.current?.setAttribute("dx", String(Math.round(s.x)));
   }, []);
 
   const tick = useCallback(() => {
@@ -264,34 +261,32 @@ export function GlidingTabs({
       onPointerCancel={commit}
       style={{ touchAction: "pan-y" }}
     >
-      <LiquidLensFilter
-        id={filterId}
-        pillW={pillDims.w}
-        pillH={pillDims.h}
-        offsetRef={offsetRef}
-      />
+      <LiquidLensFilter id={filterId} pillW={pillDims.w} pillH={pillDims.h} />
 
       {/* The pill — position/width/stretch driven every frame by the spring, NOT
-          a CSS transition (a transition can't stretch by velocity). It sits
-          BEHIND the row, so the label reads through it like real glass. */}
+          a CSS transition (a transition can't stretch by velocity). It paints
+          ABOVE the label (z-20 vs the links' z-10) and its backdrop-filter
+          refracts the crisp label through the capsule lens map. No blur in the
+          chain — displacing an already-blurred backdrop shows nothing. */}
       <div
         ref={pillRef}
         aria-hidden="true"
-        className={`pointer-events-none absolute left-0 top-0 h-full ${indicatorClassName}`}
+        className={`pointer-events-none absolute left-0 top-0 z-20 h-full ${indicatorClassName}`}
         style={{
           willChange: "transform, width",
           visibility: visible ? "visible" : "hidden",
+          ...(visible && pillDims.w > 1
+            ? {
+                backdropFilter: `url(#${filterId}) saturate(1.15) brightness(1.04)`,
+                WebkitBackdropFilter: `url(#${filterId}) saturate(1.15) brightness(1.04)`,
+              }
+            : null),
           ...indicatorStyle,
         }}
       />
 
-      {/* The row, refracted. The filter's map is neutral everywhere except the
-          capsule at the pill, so only what the rim crosses actually bends —
-          which is exactly where a lens has curvature. */}
-      <div
-        className={className}
-        style={visible && pillDims.w > 1 ? { filter: `url(#${filterId})` } : undefined}
-      >
+      {/* The row. Unfiltered — the pill's backdrop-filter does the refraction. */}
+      <div className={className}>
         {tabs.map((t, i) => {
           const active = i === shown;
           return (
