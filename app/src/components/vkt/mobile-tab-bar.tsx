@@ -91,11 +91,11 @@ export function MobileTabBar() {
             key={t.label}
             to={t.to}
             activeOptions={{ exact: t.to === "/" }}
-            className="relative z-10 flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-[16px] px-0.5 py-1.5 transition-[color,transform] duration-300 active:scale-90"
+            className="relative z-10 flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full px-0.5 py-1.5 transition-[color,transform] duration-300 active:scale-90"
             style={{ color: "var(--vkt-text-faint)" }}
             activeProps={{
               className:
-                "tab-active-lens relative z-10 flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-[16px] px-0.5 py-1.5 transition-[color,transform] duration-300 active:scale-90",
+                "tab-active-lens relative z-10 flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full px-0.5 py-1.5 transition-[color,transform] duration-300 active:scale-90",
               style: { color: "var(--vkt-red-hot)" },
             }}
           >
