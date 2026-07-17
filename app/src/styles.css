@@ -363,15 +363,35 @@
       inset -1px 0 1px rgba(255, 255, 255, 0.09);
   }
   /* refractive rim: 1px gradient border that reads like a lensed glass edge */
-  /* Liquid glass: bend the backdrop through the SVG refraction filter, not just
-     frost it — that warp + faint channel separation is what reads as "seen
-     through water". Guarded: browsers without SVG-in-backdrop-filter (Safari,
-     Firefox) keep the plain blur above and lose nothing. */
-  @supports (backdrop-filter: blur(1px) url("#vkt-liquid-glass")) {
-    .glass-ios {
-      backdrop-filter: blur(28px) saturate(1.85) brightness(1.06)
-        url("#vkt-liquid-glass");
-    }
+  /* Edge refraction / dispersion.
+     NOTE: true backdrop refraction is not possible on the web today — no engine
+     honours an SVG filter inside backdrop-filter (Chromium parses the url()
+     and silently ignores it), and there is no way to sample the backdrop.
+     What IS real about glass at a curved edge: light compresses and the colour
+     channels separate. So we fake exactly that where it actually shows — the
+     rim — with a warm fringe on one side and a cool fringe on the other, plus a
+     tighter inner lens line. Subtle by design; it should read as glass, not as
+     a coloured border. */
+  .glass-ios {
+    box-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.25),
+      0 16px 40px rgba(0, 0, 0, 0.35),
+      inset 0 1px 1px rgba(255, 255, 255, 0.26),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.07),
+      /* chromatic dispersion at the rim */
+      inset 2px 0 3px -1px rgba(255, 138, 138, 0.16),
+      inset -2px 0 3px -1px rgba(138, 196, 255, 0.16),
+      /* the lens edge itself: background compressing into the curve */
+      inset 0 0 12px -4px rgba(255, 255, 255, 0.28);
+  }
+  .theme-light .glass-ios {
+    box-shadow:
+      0 2px 8px rgba(17, 17, 19, 0.08),
+      0 16px 40px rgba(17, 17, 19, 0.12),
+      inset 0 1px 1px rgba(255, 255, 255, 0.9),
+      inset 2px 0 3px -1px rgba(214, 88, 88, 0.14),
+      inset -2px 0 3px -1px rgba(88, 150, 214, 0.14),
+      inset 0 0 12px -4px rgba(255, 255, 255, 0.7);
   }
 
   .glass-ios::before {
