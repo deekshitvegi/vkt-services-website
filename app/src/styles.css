@@ -363,6 +363,17 @@
       inset -1px 0 1px rgba(255, 255, 255, 0.09);
   }
   /* refractive rim: 1px gradient border that reads like a lensed glass edge */
+  /* Liquid glass: bend the backdrop through the SVG refraction filter, not just
+     frost it — that warp + faint channel separation is what reads as "seen
+     through water". Guarded: browsers without SVG-in-backdrop-filter (Safari,
+     Firefox) keep the plain blur above and lose nothing. */
+  @supports (backdrop-filter: blur(1px) url("#vkt-liquid-glass")) {
+    .glass-ios {
+      backdrop-filter: blur(28px) saturate(1.85) brightness(1.06)
+        url("#vkt-liquid-glass");
+    }
+  }
+
   .glass-ios::before {
     content: "";
     position: absolute;

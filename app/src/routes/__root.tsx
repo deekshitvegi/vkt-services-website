@@ -14,6 +14,7 @@ import { NotFound } from "@higgsfield/quanta/not-found";
 import appCss from "../styles.css?url";
 import { MobileTabBar } from "../components/vkt/mobile-tab-bar";
 import { ChatWidget } from "../components/vkt/chat-widget";
+import { GlassFilter } from "../components/vkt/glass-filter";
 import { reportHiggsfieldError } from "../lib/higgsfield-error-reporting";
 // Page metadata (browser <title>/favicon + social og: tags) committed into the
 // repo by the marketplace meta API and read at BUILD time — no runtime fetch.
@@ -207,6 +208,9 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      {/* Refraction filter for the liquid-glass material — defined once, pulled
+          in by .glass-ios's backdrop-filter. */}
+      <GlassFilter />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       {/* Phone tab bar lives at the ROOT (not inside per-route <Nav>) so it
