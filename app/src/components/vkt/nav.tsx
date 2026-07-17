@@ -3,19 +3,22 @@
  * by the floating bottom tab bar (MobileTabBar) — no hamburger. */
 import { Link } from "@tanstack/react-router";
 import { ThemeToggle } from "./chrome";
+import { GlidingTabs, type GlideTab } from "./gliding-tabs";
 
-const TABS = [
+const TABS: GlideTab[] = [
   { label: "Products", to: "/products" },
   { label: "Solutions", to: "/solutions" },
   { label: "Support", to: "/support" },
   { label: "About", to: "/about" },
   { label: "Contact", to: "/contact" },
-] as const;
+];
 
 export function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6">
-      <div className="glass mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      {/* glass-ios (the liquid-glass material used by the phone tab bar) rather
+          than plain .glass, so the desktop bar reads the same way. */}
+      <div className="glass-ios mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link to="/" className="flex items-center gap-3">
           <img
             src="/assets/vkt-logo.png"
@@ -30,18 +33,16 @@ export function Nav() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
-          {TABS.map((t) => (
-            <Link
-              key={t.label}
-              to={t.to}
-              className="rounded-full px-4 py-2 text-[13.5px] font-medium transition-colors duration-200 hover:bg-[var(--vkt-red-soft)]"
-              style={{ color: "var(--vkt-text-muted)" }}
-              activeProps={{ style: { color: "var(--vkt-text)" } }}
-            >
-              {t.label}
-            </Link>
-          ))}
+        <nav className="hidden lg:block" aria-label="Main">
+          <GlidingTabs
+            tabs={TABS}
+            className="flex items-center gap-1"
+            tabClassName="rounded-full px-4 py-2 text-[13.5px] font-medium transition-colors duration-200"
+            indicatorClassName="tab-active-lens rounded-full"
+            activeColor="var(--vkt-text)"
+            idleColor="var(--vkt-text-muted)"
+            renderTab={(t) => t.label}
+          />
         </nav>
 
         <div className="flex items-center gap-2">
