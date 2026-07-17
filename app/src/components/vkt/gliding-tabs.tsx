@@ -17,12 +17,14 @@ import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import {
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { LiquidLensFilter } from "./liquid-lens";
 
 export type GlideTab = {
   label: string;
@@ -87,6 +89,15 @@ export function GlidingTabs({
   const [preview, setPreview] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
 
+  /* The lens: the row is refracted through a capsule-shaped displacement map
+   * parked at the pill. offsetRef slides that capsule every frame. Dimensions
+   * are the TARGET tab's, so the map is rebuilt only when you change tab, never
+   * mid-animation. */
+  const rawId = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const filterId = `vkt-lens-${rawId}`;
+  const offsetRef = useRef<SVGFEOffsetElement | null>(null);
+  const [pillDims, setPillDims] = useState({ w: 0, h: 0 });
+
   const shown = preview ?? matchIndex;
 
   /* ------------------- spring: the liquid part ------------------------- */
@@ -107,6 +118,8 @@ export function GlidingTabs({
     const sy = 1 - stretch * VOLUME;
     el.style.width = `${s.w}px`;
     el.style.transform = `translate3d(${s.x}px,0,0) scaleX(${sx}) scaleY(${sy})`;
+    // Slide the refraction capsule with the pill (attribute poke — no re-render).
+    offsetRef.current?.setAttribute("dx", String(Math.round(s.x)));
   }, []);
 
   const tick = useCallback(() => {
@@ -145,6 +158,11 @@ export function GlidingTabs({
     const e = el.getBoundingClientRect();
     target.current = { x: e.left - l.left, w: e.width };
     setVisible(true);
+    setPillDims((d) =>
+      Math.round(d.w) === Math.round(e.width) && Math.round(d.h) === Math.round(e.height)
+        ? d
+        : { w: e.width, h: e.height },
+    );
 
     // First paint (or reduced motion): snap, don't fling in from 0.
     if (!primed.current || prefersReducedMotion()) {
@@ -239,16 +257,23 @@ export function GlidingTabs({
   return (
     <div
       ref={listRef}
-      className={`relative ${className}`}
+      className="relative"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={commit}
       onPointerCancel={commit}
       style={{ touchAction: "pan-y" }}
     >
-      {/* The pill — position/width/stretch are driven every frame by the spring
-          loop above, NOT by a CSS transition (a transition can't stretch it by
-          velocity). Hidden until measured so it never flings in from x=0. */}
+      <LiquidLensFilter
+        id={filterId}
+        pillW={pillDims.w}
+        pillH={pillDims.h}
+        offsetRef={offsetRef}
+      />
+
+      {/* The pill — position/width/stretch driven every frame by the spring, NOT
+          a CSS transition (a transition can't stretch by velocity). It sits
+          BEHIND the row, so the label reads through it like real glass. */}
       <div
         ref={pillRef}
         aria-hidden="true"
@@ -260,23 +285,31 @@ export function GlidingTabs({
         }}
       />
 
-      {tabs.map((t, i) => {
-        const active = i === shown;
-        return (
-          <Link
-            key={t.to}
-            to={t.to}
-            ref={(el: HTMLAnchorElement | null) => {
-              itemRefs.current[i] = el;
-            }}
-            draggable={false}
-            className={`relative z-10 ${tabClassName}`}
-            style={{ color: active ? activeColor : idleColor }}
-          >
-            {renderTab(t, active)}
-          </Link>
-        );
-      })}
+      {/* The row, refracted. The filter's map is neutral everywhere except the
+          capsule at the pill, so only what the rim crosses actually bends —
+          which is exactly where a lens has curvature. */}
+      <div
+        className={className}
+        style={visible && pillDims.w > 1 ? { filter: `url(#${filterId})` } : undefined}
+      >
+        {tabs.map((t, i) => {
+          const active = i === shown;
+          return (
+            <Link
+              key={t.to}
+              to={t.to}
+              ref={(el: HTMLAnchorElement | null) => {
+                itemRefs.current[i] = el;
+              }}
+              draggable={false}
+              className={`relative z-10 ${tabClassName}`}
+              style={{ color: active ? activeColor : idleColor }}
+            >
+              {renderTab(t, active)}
+            </Link>
+          );
+        })}
+      </div>
     </div>
   );
 }
