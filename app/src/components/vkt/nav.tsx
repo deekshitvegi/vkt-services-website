@@ -4,6 +4,7 @@
 import { Link } from "@tanstack/react-router";
 import { ThemeToggle } from "./chrome";
 import { GlidingTabs, type GlideTab } from "./gliding-tabs";
+import { useGlassBarLens } from "./liquid-lens";
 
 const TABS: GlideTab[] = [
   { label: "Products", to: "/products" },
@@ -14,11 +15,18 @@ const TABS: GlideTab[] = [
 ];
 
 export function Nav() {
+  // Real refraction on the whole bar (not just the pill): the bar's backdrop is
+  // bent through a wide-capsule lens map. Same in light mode.
+  const { ref: barRef, filter: barLens } = useGlassBarLens();
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6">
       {/* glass-ios (the liquid-glass material used by the phone tab bar) rather
           than plain .glass, so the desktop bar reads the same way. */}
-      <div className="glass-ios mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div
+        ref={barRef}
+        className="glass-ios mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"
+      >
+        {barLens}
         <Link to="/" className="flex items-center gap-3">
           <img
             src="/assets/vkt-logo.png"

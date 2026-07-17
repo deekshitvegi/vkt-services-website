@@ -24,7 +24,7 @@
  * The map is a canvas image regenerated only when the pill's SIZE changes, and
  * it rides with the pill for free because the filter is attached to the pill.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 /** Neutral displacement = no shift. R=128 -> dx 0, G=128 -> dy 0. */
 const NEUTRAL = "rgb(128,128,0)";
@@ -110,6 +110,9 @@ export function LiquidLensFilter({
   pillH,
   strength = 24,
   dispersion = 6,
+  rimFraction = 0.18,
+  magnify = 0.12,
+  chromatic = true,
 }: {
   id: string;
   pillW: number;
@@ -118,16 +121,20 @@ export function LiquidLensFilter({
   strength?: number;
   /** how far the colour channels separate */
   dispersion?: number;
+  /** rim band thickness as a fraction of height (thin = sharp edge lens) */
+  rimFraction?: number;
+  /** interior magnification */
+  magnify?: number;
+  /** split R/G/B (rainbow rim). Off is ~3x cheaper — use for large bars. */
+  chromatic?: boolean;
 }) {
   const [map, setMap] = useState<string | null>(null);
 
-  // Regenerate only when the capsule's dimensions actually change.
-  const key = `${Math.round(pillW)}x${Math.round(pillH)}`;
+  // Regenerate only when the capsule's dimensions/profile actually change.
+  const key = `${Math.round(pillW)}x${Math.round(pillH)}:${rimFraction}:${magnify}`;
   useEffect(() => {
     if (pillW < 2 || pillH < 2) return;
-    // Thin rim: the video reference keeps ~70% of the capsule clean and bends
-    // only near the edge. A wide band mangles the whole label.
-    setMap(buildCapsuleMap(pillW, pillH, pillH * 0.18));
+    setMap(buildCapsuleMap(pillW, pillH, pillH * rimFraction, magnify));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
@@ -136,9 +143,9 @@ export function LiquidLensFilter({
   return (
     <svg aria-hidden="true" focusable="false" style={{ position: "absolute", width: 0, height: 0 }}>
       <defs>
-        {/* Region extends past the pill so the rim can pull neighbouring
-            letters INTO the capsule, like the reference video. The flood keeps
-            everything the map doesn't cover neutral. */}
+        {/* Region extends past the box so the rim can pull neighbouring content
+            INTO the capsule. The flood keeps everything the map doesn't cover
+            neutral. */}
         <filter id={id} x="-25%" y="-25%" width="150%" height="150%" colorInterpolationFilters="sRGB">
           <feFlood floodColor={NEUTRAL} result="flood" />
           <feImage
@@ -152,54 +159,102 @@ export function LiquidLensFilter({
           />
           <feComposite in="img" in2="flood" operator="over" result="map" />
 
-          {/* Refract the backdrop. Each channel bends by a different amount ->
-              the rainbow fringe you only see at the rim. */}
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="map"
-            scale={strength + dispersion}
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="dR"
-          />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="map"
-            scale={strength}
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="dG"
-          />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="map"
-            scale={strength - dispersion}
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="dB"
-          />
-          <feColorMatrix
-            in="dR"
-            type="matrix"
-            values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
-            result="cR"
-          />
-          <feColorMatrix
-            in="dG"
-            type="matrix"
-            values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
-            result="cG"
-          />
-          <feColorMatrix
-            in="dB"
-            type="matrix"
-            values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
-            result="cB"
-          />
-          <feBlend in="cR" in2="cG" mode="screen" result="cRG" />
-          <feBlend in="cRG" in2="cB" mode="screen" />
+          {chromatic ? (
+            <>
+              {/* Each channel bends by a different amount -> rainbow rim. */}
+              <feDisplacementMap in="SourceGraphic" in2="map" scale={strength + dispersion} xChannelSelector="R" yChannelSelector="G" result="dR" />
+              <feDisplacementMap in="SourceGraphic" in2="map" scale={strength} xChannelSelector="R" yChannelSelector="G" result="dG" />
+              <feDisplacementMap in="SourceGraphic" in2="map" scale={strength - dispersion} xChannelSelector="R" yChannelSelector="G" result="dB" />
+              <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cR" />
+              <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cG" />
+              <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cB" />
+              <feBlend in="cR" in2="cG" mode="screen" result="cRG" />
+              <feBlend in="cRG" in2="cB" mode="screen" />
+            </>
+          ) : (
+            <feDisplacementMap in="SourceGraphic" in2="map" scale={strength} xChannelSelector="R" yChannelSelector="G" />
+          )}
         </filter>
       </defs>
     </svg>
   );
+}
+
+/**
+ * Apply the lens to any element (a whole glass BAR, not just the pill) via its
+ * backdrop-filter. Returns a ref to put on the element and the <filter> JSX to
+ * render alongside. Regenerates the capsule map on resize; leaves the element's
+ * CSS backdrop-filter untouched where SVG-in-backdrop-filter is unsupported
+ * (Safari/Firefox keep their plain blur).
+ */
+export function useGlassBarLens<T extends HTMLElement = HTMLDivElement>({
+  strength = 28,
+  rimFraction = 0.46,
+  magnify = 0.09,
+  blur = 2,
+  saturate = 1.6,
+  brightness = 1.04,
+}: {
+  strength?: number;
+  rimFraction?: number;
+  magnify?: number;
+  blur?: number;
+  saturate?: number;
+  brightness?: number;
+} = {}) {
+  const ref = useRef<T | null>(null);
+  const rawId = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const id = `vkt-glassbar-${rawId}`;
+  const [dims, setDims] = useState({ w: 0, h: 0 });
+  const [supported] = useState(
+    () =>
+      typeof CSS !== "undefined" &&
+      (CSS.supports("backdrop-filter", "url(#x)") ||
+        CSS.supports("-webkit-backdrop-filter", "url(#x)")),
+  );
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !supported) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      setDims((d) =>
+        Math.round(d.w) === Math.round(r.width) && Math.round(d.h) === Math.round(r.height)
+          ? d
+          : { w: r.width, h: r.height },
+      );
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [supported]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !supported || dims.w < 2) return;
+    // url() FIRST (bend the crisp backdrop), light blur AFTER (glass frost).
+    const bf = `url(#${id}) saturate(${saturate}) brightness(${brightness})${blur ? ` blur(${blur}px)` : ""}`;
+    el.style.backdropFilter = bf;
+    el.style.setProperty("-webkit-backdrop-filter", bf);
+    return () => {
+      el.style.backdropFilter = "";
+      el.style.removeProperty("-webkit-backdrop-filter");
+    };
+  }, [dims, id, blur, saturate, brightness, supported]);
+
+  const filter =
+    supported && dims.w > 1 ? (
+      <LiquidLensFilter
+        id={id}
+        pillW={dims.w}
+        pillH={dims.h}
+        strength={strength}
+        rimFraction={rimFraction}
+        magnify={magnify}
+        chromatic={false}
+      />
+    ) : null;
+
+  return { ref, filter };
 }

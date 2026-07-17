@@ -4,6 +4,7 @@
  * the active tab simply tints red. Rendered once at the root (__root.tsx) so
  * it persists across navigations. */
 import { GlidingTabs, type GlideTab } from "./gliding-tabs";
+import { useGlassBarLens } from "./liquid-lens";
 
 const stroke = {
   fill: "none",
@@ -80,6 +81,7 @@ const TABS: GlideTab[] = [
 ];
 
 export function MobileTabBar() {
+  const { ref: barRef, filter: barLens } = useGlassBarLens();
   return (
     <nav
       aria-label="Primary"
@@ -89,8 +91,10 @@ export function MobileTabBar() {
       {/* The pill is a single gliding element (GlidingTabs) rather than a tint
           on the active tab — it animates between tabs and can be dragged.
           It is a full pill so it stays concentric inside the pill-shaped bar
-          (outer radius - 6px inset = inner radius). */}
-      <div className="glass-ios w-full max-w-md px-2 py-1.5">
+          (outer radius - 6px inset = inner radius). The bar's backdrop is
+          refracted through the same lens (useGlassBarLens). */}
+      <div ref={barRef} className="glass-ios w-full max-w-md px-2 py-1.5">
+        {barLens}
         <GlidingTabs
           tabs={TABS}
           className="flex items-stretch justify-around"
