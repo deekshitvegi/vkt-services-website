@@ -232,6 +232,18 @@
     background: var(--glass-bg-strong);
   }
 
+  /* Small interactive chips sitting ON a liquid-glass panel: they need their
+     own micro-blur + tint or the content refracting through the panel shows
+     crisply behind their label and kills legibility. */
+  .glass-chip {
+    -webkit-backdrop-filter: blur(10px) saturate(1.5);
+    backdrop-filter: blur(10px) saturate(1.5);
+    background: rgba(19, 19, 21, 0.35);
+  }
+  .theme-light .glass-chip {
+    background: rgba(255, 255, 255, 0.55);
+  }
+
   .glass-glow {
     box-shadow: var(--glass-shadow), var(--glass-glow);
   }

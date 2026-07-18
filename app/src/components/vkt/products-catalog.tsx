@@ -707,7 +707,7 @@ export function ProductsCatalog({ products }: { products: Product[] }) {
         <div ref={filterPanelRef} className="glass glass-strong mx-auto max-w-6xl p-3 sm:p-4">
           {filterPanelLens}
           {/* search */}
-          <div className="flex items-center gap-3 rounded-full px-4 py-2.5" style={{ background: "var(--vkt-red-soft)" }}>
+          <div className="glass-chip flex items-center gap-3 rounded-full px-4 py-2.5" style={{ background: "var(--vkt-red-soft)" }}>
             <span style={{ color: "var(--vkt-text-muted)" }}>
               <IconSearch />
             </span>
@@ -736,11 +736,11 @@ export function ProductsCatalog({ products }: { products: Product[] }) {
                   key={t.key}
                   type="button"
                   onClick={() => selectCategory(t.key)}
-                  className="inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-transform duration-150 active:scale-95"
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-transform duration-150 active:scale-95 ${active ? "" : "glass-chip"}`}
                   style={
                     active
                       ? { background: "var(--vkt-red)", color: "#fff", boxShadow: "0 4px 16px rgba(176,30,36,0.35)" }
-                      : { color: "var(--vkt-text-muted)", border: "1px solid var(--vkt-line)" }
+                      : { color: "var(--vkt-text)", border: "1px solid var(--vkt-line)" }
                   }
                 >
                   {t.label}
@@ -762,11 +762,11 @@ export function ProductsCatalog({ products }: { products: Product[] }) {
                     key={s}
                     type="button"
                     onClick={() => setSubcategory(s)}
-                    className="rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors duration-150"
+                    className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors duration-150 ${active ? "" : "glass-chip"}`}
                     style={
                       active
                         ? { background: "var(--vkt-red-soft)", color: "var(--vkt-red-hot)" }
-                        : { color: "var(--vkt-text-faint)", border: "1px solid var(--vkt-line)" }
+                        : { color: "var(--vkt-text-muted)", border: "1px solid var(--vkt-line)" }
                     }
                   >
                     {s}
