@@ -103,8 +103,8 @@
      --vkt-glass is the iOS-27-style user transparency control (set by the
      GlassControl slider, persisted in localStorage): 0.4 ultra clear → 1.5
      fully tinted, 1 = designed default. */
-  --glass-bg: rgba(19, 19, 21, calc(0.4 * var(--vkt-glass, 1)));
-  --glass-bg-strong: rgba(19, 19, 21, min(0.96, calc(0.6 * var(--vkt-glass, 1))));
+  --glass-bg: rgba(19, 19, 21, calc(0.3 * var(--vkt-glass, 1)));
+  --glass-bg-strong: rgba(19, 19, 21, min(0.96, calc(0.46 * var(--vkt-glass, 1))));
   --glass-border: rgba(255, 255, 255, 0.1);
   --glass-specular: rgba(255, 255, 255, 0.28);
   --glass-shadow:
@@ -131,8 +131,8 @@
 
   /* liquid glass — light calibration: brighter + more opaque than the page
      so panels separate; crisper border and slightly deeper shadows */
-  --glass-bg: rgba(255, 255, 255, calc(0.55 * var(--vkt-glass, 1)));
-  --glass-bg-strong: rgba(255, 255, 255, min(0.97, calc(0.72 * var(--vkt-glass, 1))));
+  --glass-bg: rgba(255, 255, 255, calc(0.42 * var(--vkt-glass, 1)));
+  --glass-bg-strong: rgba(255, 255, 255, min(0.97, calc(0.6 * var(--vkt-glass, 1))));
   --glass-border: rgba(17, 17, 19, 0.1);
   --glass-specular: rgba(255, 255, 255, 0.98);
   --glass-shadow:
@@ -194,13 +194,21 @@
 @layer components {
   /* ---- Liquid Glass material (Apple-style, VKT red calibration) ---- */
   .glass {
+    /* Liquid glass, not frosted glass: the backdrop stays LEGIBLE through the
+       panel (light blur only, saturation lift), the tint is translucent, and
+       the rim carries a faint chromatic fringe. Heavy 24px blur was the old
+       "regular blur" look the user rejected. */
     position: relative;
     background: var(--glass-bg);
-    -webkit-backdrop-filter: blur(24px) saturate(1.4);
-    backdrop-filter: blur(24px) saturate(1.4);
+    -webkit-backdrop-filter: blur(6px) saturate(1.7) brightness(1.03);
+    backdrop-filter: blur(6px) saturate(1.7) brightness(1.03);
     border: 1px solid var(--glass-border);
     border-radius: 26px;
-    box-shadow: var(--glass-shadow);
+    box-shadow:
+      var(--glass-shadow),
+      inset 0 1px 1px rgba(255, 255, 255, 0.18),
+      inset 2px 0 3px -1px rgba(255, 138, 138, 0.1),
+      inset -2px 0 3px -1px rgba(138, 196, 255, 0.1);
   }
 
   .glass::before {
@@ -458,31 +466,36 @@
   /* Active tab highlight: liquid-glass lens look (bright rim + red tint) as a
      static, well-proportioned rounded rect hugging the tab — no motion. */
   .tab-active-lens {
+    /* Needs to read as a glass pill over BOTH dark and light refracted
+       backdrops: a firmer red tint and softer white insets — over light
+       content the old 16%-tint + bright insets degenerated into a hollow
+       white ring. */
     background:
       linear-gradient(
         135deg,
-        rgba(255, 255, 255, 0.14),
-        rgba(255, 255, 255, 0.03) 45%,
-        rgba(255, 255, 255, 0.08)
+        rgba(255, 255, 255, 0.1),
+        rgba(255, 255, 255, 0.02) 45%,
+        rgba(255, 255, 255, 0.06)
       ),
-      var(--vkt-red-soft);
+      rgba(176, 30, 36, 0.3);
     box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.32),
-      inset 0 -1px 1px rgba(255, 255, 255, 0.07),
+      inset 0 1px 1px rgba(255, 255, 255, 0.2),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.05),
+      inset 0 0 0 1px rgba(176, 30, 36, 0.22),
       0 2px 8px rgba(0, 0, 0, 0.18);
   }
   .theme-light .tab-active-lens {
     background:
       linear-gradient(
         135deg,
-        rgba(255, 255, 255, 0.9),
-        rgba(255, 255, 255, 0.5) 45%,
-        rgba(255, 255, 255, 0.8)
+        rgba(255, 255, 255, 0.55),
+        rgba(255, 255, 255, 0.3) 45%,
+        rgba(255, 255, 255, 0.45)
       ),
-      var(--vkt-red-soft);
+      rgba(176, 30, 36, 0.22);
     box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 1),
-      inset 0 0 0 1px rgba(176, 30, 36, 0.14),
+      inset 0 1px 1px rgba(255, 255, 255, 0.8),
+      inset 0 0 0 1px rgba(176, 30, 36, 0.24),
       0 2px 8px rgba(17, 17, 19, 0.1);
   }
 

@@ -4,6 +4,7 @@
  * panel is client-state only. Sits above the mobile tab bar. */
 import { useEffect, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
+import { useGlassBarLens } from "./liquid-lens";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -40,6 +41,11 @@ function Bubble({ msg }: { msg: Msg }) {
 export function ChatWidget() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
+  // Liquid-glass refraction on the chat panel (re-measures when it opens).
+  const { ref: chatPanelRef, filter: chatPanelLens } = useGlassBarLens({
+    strength: 18,
+    rimFraction: 0.12,
+  });
   const [messages, setMessages] = useState<Msg[]>([GREETING]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -128,11 +134,13 @@ export function ChatWidget() {
       {/* panel */}
       {open ? (
         <div
+          ref={chatPanelRef}
           role="dialog"
           aria-label="VKT Services assistant"
           className="glass-ios vkt-pop fixed right-3 left-3 bottom-[172px] top-24 z-[60] flex flex-col overflow-hidden md:left-auto md:top-auto md:right-6 md:bottom-24 md:h-[560px] md:w-[380px]"
           style={{ borderRadius: 26 }}
         >
+          {chatPanelLens}
           {/* header */}
           <div className="flex items-center gap-3 border-b px-4 py-3" style={{ borderColor: "var(--glass-border)" }}>
             <span className="relative flex h-9 w-9 items-center justify-center rounded-full" style={{ background: "var(--vkt-red-soft)", color: "var(--vkt-red-hot)" }}>

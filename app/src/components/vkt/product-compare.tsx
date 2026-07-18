@@ -10,6 +10,7 @@
  * friendly. */
 import { useEffect, useState, type ReactNode } from "react";
 import type { Product } from "../../data/products";
+import { useGlassBarLens } from "./liquid-lens";
 
 export const MAX_COMPARE = 4;
 
@@ -162,6 +163,9 @@ export function CompareOverlay({
 }) {
   const [diffOnly, setDiffOnly] = useState(false);
 
+  // Liquid-glass refraction on the overlay panel.
+  const { ref: panelRef, filter: panelLens } = useGlassBarLens({ strength: 18, rimFraction: 0.1 });
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -247,11 +251,13 @@ export function CompareOverlay({
       />
       <div className="absolute inset-0 flex items-center justify-center p-3 sm:p-6">
         <div
+          ref={panelRef}
           role="dialog"
           aria-modal="true"
           aria-label="Compare products"
           className="glass glass-strong vkt-pop relative flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden"
         >
+          {panelLens}
           {/* header */}
           <div
             className="flex items-center justify-between gap-3 px-5 py-4 sm:px-7"

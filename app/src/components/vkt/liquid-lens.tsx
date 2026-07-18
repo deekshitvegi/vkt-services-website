@@ -24,7 +24,7 @@
  * The map is a canvas image regenerated only when the pill's SIZE changes, and
  * it rides with the pill for free because the filter is attached to the pill.
  */
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 /** Neutral displacement = no shift. R=128 -> dx 0, G=128 -> dy 0. */
 const NEUTRAL = "rgb(128,128,0)";
@@ -52,6 +52,7 @@ export function buildCapsuleMap(
   h: number,
   rimPx: number,
   magnify = 0.12,
+  radius?: number,
 ): string | null {
   if (typeof document === "undefined" || w < 2 || h < 2) return null;
   const cvs = document.createElement("canvas");
@@ -61,36 +62,56 @@ export function buildCapsuleMap(
   if (!ctx) return null;
 
   const img = ctx.createImageData(cvs.width, cvs.height);
-  const r = h / 2; // capsule radius
+  // Rounded-rect lens; radius = h/2 gives the capsule (pills, bars).
+  const R = Math.max(1, Math.min(radius ?? h / 2, Math.min(w, h) / 2));
   const rim = Math.max(2, rimPx);
-  const inner = Math.max(1, r - rim); // where the clear-ish middle ends
+  const cx = w / 2;
+  const cy = h / 2;
+  const bx = w / 2 - R; // half-extent of the straight section
+  const by = h / 2 - R;
+  const maxEdge = Math.min(w, h) / 2; // deepest possible edge distance
 
   for (let y = 0; y < cvs.height; y++) {
     for (let x = 0; x < cvs.width; x++) {
-      // distance to the capsule's spine (a horizontal segment inset by r)
-      const sx = Math.min(Math.max(x, r), w - r);
-      const dx = x - sx;
-      const dy = y - h / 2;
-      const dist = Math.hypot(dx, dy);
+      // signed distance to the rounded-rect edge (negative inside)
+      const px = x - cx;
+      const py = y - cy;
+      const qx = Math.abs(px) - bx;
+      const qy = Math.abs(py) - by;
+      const qcx = Math.max(qx, 0);
+      const qcy = Math.max(qy, 0);
+      const outD = Math.hypot(qcx, qcy) - R;
+      const edgeDist = -outD; // >0 inside, 0 at edge
+
+      // outward surface normal at this pixel
+      let nxu = 0;
+      let nyu = 0;
+      if (qcx > 0 || qcy > 0) {
+        const len = Math.hypot(qcx, qcy) || 1;
+        nxu = (Math.sign(px) * qcx) / len;
+        nyu = (Math.sign(py) * qcy) / len;
+      } else {
+        // deep interior: nearest edge is along the less-inset axis
+        if (qx > qy) nxu = Math.sign(px) || 1;
+        else nyu = Math.sign(py) || 1;
+      }
 
       // signed radial gain: negative = sample toward centre (magnify),
-      // positive = sample outward (rim bend). 0 outside the capsule.
+      // positive = sample outward (rim bend). 0 outside the shape.
       let g = 0;
-      if (dist > 0 && dist <= r) {
-        if (dist < inner) {
-          g = -magnify * (dist / inner);
+      if (edgeDist >= 0) {
+        if (edgeDist >= rim) {
+          const span = Math.max(1, maxEdge - rim);
+          g = -magnify * Math.max(0, 1 - (edgeDist - rim) / span);
         } else {
-          const t = smoothstep(0, 1, (dist - inner) / rim);
+          const t = smoothstep(0, 1, 1 - edgeDist / rim);
           g = -magnify + (1 + magnify) * t;
         }
       }
 
-      const nx = dist > 0 ? (dx / dist) * g : 0;
-      const ny = dist > 0 ? (dy / dist) * g : 0;
-
       const i = (y * cvs.width + x) * 4;
-      img.data[i] = Math.round(128 + nx * 127); // R -> x displacement
-      img.data[i + 1] = Math.round(128 + ny * 127); // G -> y displacement
+      img.data[i] = Math.round(128 + nxu * g * 127); // R -> x displacement
+      img.data[i + 1] = Math.round(128 + nyu * g * 127); // G -> y displacement
       img.data[i + 2] = 0;
       img.data[i + 3] = 255;
     }
@@ -113,6 +134,7 @@ export function LiquidLensFilter({
   rimFraction = 0.18,
   magnify = 0.12,
   chromatic = true,
+  radius,
 }: {
   id: string;
   pillW: number;
@@ -127,14 +149,16 @@ export function LiquidLensFilter({
   magnify?: number;
   /** split R/G/B (rainbow rim). Off is ~3x cheaper — use for large bars. */
   chromatic?: boolean;
+  /** corner radius of the lens shape; defaults to height/2 (capsule) */
+  radius?: number;
 }) {
   const [map, setMap] = useState<string | null>(null);
 
   // Regenerate only when the capsule's dimensions/profile actually change.
-  const key = `${Math.round(pillW)}x${Math.round(pillH)}:${rimFraction}:${magnify}`;
+  const key = `${Math.round(pillW)}x${Math.round(pillH)}:${rimFraction}:${magnify}:${radius ?? "cap"}`;
   useEffect(() => {
     if (pillW < 2 || pillH < 2) return;
-    setMap(buildCapsuleMap(pillW, pillH, pillH * rimFraction, magnify));
+    setMap(buildCapsuleMap(pillW, pillH, Math.min(pillW, pillH) * rimFraction, magnify, radius));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
@@ -202,10 +226,12 @@ export function useGlassBarLens<T extends HTMLElement = HTMLDivElement>({
   saturate?: number;
   brightness?: number;
 } = {}) {
-  const ref = useRef<T | null>(null);
+  // Callback ref (not a ref object): panels that mount LATE (modals, the chat
+  // panel behind `open &&`) must still get measured when they appear.
+  const [el, setEl] = useState<T | null>(null);
   const rawId = useId().replace(/[^a-zA-Z0-9]/g, "");
   const id = `vkt-glassbar-${rawId}`;
-  const [dims, setDims] = useState({ w: 0, h: 0 });
+  const [dims, setDims] = useState({ w: 0, h: 0, r: 0 });
   const [supported] = useState(
     () =>
       typeof CSS !== "undefined" &&
@@ -214,24 +240,27 @@ export function useGlassBarLens<T extends HTMLElement = HTMLDivElement>({
   );
 
   useEffect(() => {
-    const el = ref.current;
     if (!el || !supported) return;
     const measure = () => {
-      const r = el.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      // Lens shape follows the element's own corner radius (999px pills clamp
+      // to height/2 in the map builder).
+      const br = parseFloat(getComputedStyle(el).borderTopLeftRadius) || rect.height / 2;
       setDims((d) =>
-        Math.round(d.w) === Math.round(r.width) && Math.round(d.h) === Math.round(r.height)
+        Math.round(d.w) === Math.round(rect.width) &&
+        Math.round(d.h) === Math.round(rect.height) &&
+        Math.round(d.r) === Math.round(br)
           ? d
-          : { w: r.width, h: r.height },
+          : { w: rect.width, h: rect.height, r: br },
       );
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [supported]);
+  }, [el, supported]);
 
   useEffect(() => {
-    const el = ref.current;
     if (!el || !supported || dims.w < 2) return;
     // url() FIRST (bend the crisp backdrop), light blur AFTER (glass frost).
     const bf = `url(#${id}) saturate(${saturate}) brightness(${brightness})${blur ? ` blur(${blur}px)` : ""}`;
@@ -241,7 +270,9 @@ export function useGlassBarLens<T extends HTMLElement = HTMLDivElement>({
       el.style.backdropFilter = "";
       el.style.removeProperty("-webkit-backdrop-filter");
     };
-  }, [dims, id, blur, saturate, brightness, supported]);
+  }, [el, dims, id, blur, saturate, brightness, supported]);
+
+  const ref = setEl;
 
   const filter =
     supported && dims.w > 1 ? (
@@ -253,6 +284,7 @@ export function useGlassBarLens<T extends HTMLElement = HTMLDivElement>({
         rimFraction={rimFraction}
         magnify={magnify}
         chromatic={false}
+        radius={dims.r}
       />
     ) : null;
 

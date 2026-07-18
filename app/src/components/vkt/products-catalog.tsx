@@ -8,6 +8,7 @@ import { TiltCard } from "./chrome";
 import { ClientOnly, SmoothScrollBox } from "./motion";
 import { ModelViewer } from "./model-viewer";
 import { CompareStrip, CompareOverlay, MAX_COMPARE } from "./product-compare";
+import { useGlassBarLens } from "./liquid-lens";
 import {
   categoriesForList,
   categoryCount,
@@ -282,6 +283,9 @@ function ProductDetail({
   const [show3d, setShow3d] = useState(false);
   useEffect(() => setShow3d(false), [product.id]); // reset when switching product
 
+  // Liquid-glass refraction on the modal panel itself (page bends at its rim).
+  const { ref: panelRef, filter: panelLens } = useGlassBarLens({ strength: 18, rimFraction: 0.1 });
+
   // In-page PDF preview so it never depends on the browser's download setting.
   const [preview, setPreview] = useState(false);
   useEffect(() => setPreview(false), [product.id]);
@@ -315,11 +319,13 @@ function ProductDetail({
       >
         {/* panel */}
         <div
+          ref={panelRef}
           role="dialog"
           aria-modal="true"
           aria-label={product.name}
           className="glass glass-strong vkt-pop relative z-10 my-4 w-full max-w-4xl p-5 sm:p-8"
         >
+        {panelLens}
         <button
           type="button"
           onClick={onClose}
@@ -687,11 +693,19 @@ export function ProductsCatalog({ products }: { products: Product[] }) {
     setSubcategory("All");
   }
 
+  // Liquid-glass refraction on the sticky filter panel — the product cards
+  // scrolling behind it bend at its rim instead of just blurring.
+  const { ref: filterPanelRef, filter: filterPanelLens } = useGlassBarLens({
+    strength: 20,
+    rimFraction: 0.14,
+  });
+
   return (
     <div>
       {/* filter bar */}
       <div className="sticky top-[84px] z-30 -mx-4 px-4 py-3 sm:top-[92px]">
-        <div className="glass glass-strong mx-auto max-w-6xl p-3 sm:p-4">
+        <div ref={filterPanelRef} className="glass glass-strong mx-auto max-w-6xl p-3 sm:p-4">
+          {filterPanelLens}
           {/* search */}
           <div className="flex items-center gap-3 rounded-full px-4 py-2.5" style={{ background: "var(--vkt-red-soft)" }}>
             <span style={{ color: "var(--vkt-text-muted)" }}>
