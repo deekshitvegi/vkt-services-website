@@ -39,17 +39,20 @@ const useIsoLayoutEffect = isBrowser ? useLayoutEffect : useEffect;
 
 const DRAG_THRESHOLD = 6;
 
-/* Spring + squash-and-stretch, so the pill reads like a waterdrop sliding on
- * glass rather than a box on a fixed easing curve:
- *  - STIFFNESS/DAMPING give it weight — it overshoots slightly and settles.
- *  - While travelling fast it ELONGATES along the direction of travel (surface
- *    tension) and thins vertically to conserve volume, then relaxes round again.
- * A CSS transition can't do this: the stretch has to come from live velocity. */
-const STIFFNESS = 0.16;
-const DAMPING = 0.74;
-const STRETCH_PER_PX = 0.018; // velocity -> elongation
-const MAX_STRETCH = 0.3;
-const VOLUME = 0.55; // how much of the stretch is paid back vertically
+/* Waterdrop physics, matched frame-by-frame against the iOS reference:
+ * while TRAVELLING the pill CONTRACTS toward a circle (a free drop is round),
+ * then EXPANDS back into the tab-width capsule as it lands, with the width
+ * spring's natural overshoot giving the landing bulge. Edges stay crisp the
+ * whole time — no scaleX/scaleY (scaling smears radii, shadows and tint into
+ * the soft red streak the user rejected).
+ *  - the pill CENTER runs on one spring (weight, overshoot, settle)
+ *  - the WIDTH runs on a snappier spring toward a dynamic target:
+ *    tab width when parked -> its own height (a circle) at full flight */
+const STIFFNESS_X = 0.14;
+const DAMPING_X = 0.75;
+const STIFFNESS_W = 0.2;
+const DAMPING_W = 0.78; // slightly underdamped: one soft bulge on landing, like the reference
+const SHRINK_RANGE = 140; // px of remaining travel at which it's fully a droplet
 const REST = 0.1; // px/frame below which the loop parks
 
 function prefersReducedMotion() {
@@ -101,8 +104,11 @@ export function GlidingTabs({
 
   /* ------------------- spring: the liquid part ------------------------- */
   // Live physics state. Kept in refs so the rAF loop never re-renders React.
-  const cur = useRef({ x: 0, w: 0, vx: 0, vw: 0 });
-  const target = useRef({ x: 0, w: 0 });
+  // cx = pill CENTER (the drop's mass), w = current width.
+  const cur = useRef({ cx: 0, w: 0, vcx: 0, vw: 0 });
+  const target = useRef({ cx: 0, w: 0 });
+  const heightRef = useRef(36);
+  const feImgRef = useRef<SVGFEImageElement | null>(null);
   const raf = useRef(0);
   const primed = useRef(false);
 
@@ -110,32 +116,41 @@ export function GlidingTabs({
     const el = pillRef.current;
     if (!el) return;
     const s = cur.current;
-    // Elongate along travel, thin vertically to conserve volume — a drop
-    // being dragged across glass. Both relax to 1 as it settles.
-    const stretch = Math.min(Math.abs(s.vx) * STRETCH_PER_PX, MAX_STRETCH);
-    const sx = 1 + stretch;
-    const sy = 1 - stretch * VOLUME;
     el.style.width = `${s.w}px`;
-    el.style.transform = `translate3d(${s.x}px,0,0) scaleX(${sx}) scaleY(${sy})`;
-  }, []);
+    el.style.transform = `translate3d(${s.cx - s.w / 2}px,0,0)`;
+    // The refraction map rides the shape: stretch the capsule map to the
+    // pill's live width (attribute poke, no canvas regen).
+    let img = feImgRef.current;
+    if (!img || !img.isConnected) {
+      img = document.querySelector(`#${filterId} feImage`);
+      feImgRef.current = img;
+    }
+    img?.setAttribute("width", String(Math.max(2, s.w)));
+  }, [filterId]);
 
   const tick = useCallback(() => {
     const s = cur.current;
     const t = target.current;
-    s.vx = (s.vx + (t.x - s.x) * STIFFNESS) * DAMPING;
-    s.vw = (s.vw + (t.w - s.w) * STIFFNESS) * DAMPING;
-    s.x += s.vx;
+    // Mid-flight the drop contracts toward a circle; near the target it
+    // re-spreads to the tab. The width spring overshoots on landing = bulge.
+    const dist = Math.abs(t.cx - s.cx);
+    const shrink = Math.min(1, dist / SHRINK_RANGE);
+    const wTarget = t.w + (heightRef.current - t.w) * shrink;
+
+    s.vcx = (s.vcx + (t.cx - s.cx) * STIFFNESS_X) * DAMPING_X;
+    s.vw = (s.vw + (wTarget - s.w) * STIFFNESS_W) * DAMPING_W;
+    s.cx += s.vcx;
     s.w += s.vw;
     paint();
     const settled =
-      Math.abs(t.x - s.x) < REST &&
-      Math.abs(s.vx) < REST &&
+      Math.abs(t.cx - s.cx) < REST &&
+      Math.abs(s.vcx) < REST &&
       Math.abs(t.w - s.w) < REST &&
       Math.abs(s.vw) < REST;
     if (settled) {
-      s.x = t.x;
+      s.cx = t.cx;
       s.w = t.w;
-      s.vx = 0;
+      s.vcx = 0;
       s.vw = 0;
       paint();
       raf.current = 0;
@@ -153,7 +168,8 @@ export function GlidingTabs({
     }
     const l = list.getBoundingClientRect();
     const e = el.getBoundingClientRect();
-    target.current = { x: e.left - l.left, w: e.width };
+    target.current = { cx: e.left - l.left + e.width / 2, w: e.width };
+    heightRef.current = e.height;
     setVisible(true);
     setPillDims((d) =>
       Math.round(d.w) === Math.round(e.width) && Math.round(d.h) === Math.round(e.height)
@@ -164,7 +180,7 @@ export function GlidingTabs({
     // First paint (or reduced motion): snap, don't fling in from 0.
     if (!primed.current || prefersReducedMotion()) {
       primed.current = true;
-      cur.current = { ...target.current, vx: 0, vw: 0 };
+      cur.current = { ...target.current, vcx: 0, vw: 0 };
       paint();
       return;
     }
