@@ -92,8 +92,11 @@
   --vkt-bg: #0a0a0b;
   --vkt-bg-elevated: #131315;
   --vkt-text: #f5f5f6;
-  --vkt-text-muted: rgba(245, 245, 246, 0.62);
-  --vkt-text-faint: rgba(245, 245, 246, 0.38);
+  /* Secondary tiers sit ON refracting glass, where busy content shows through.
+     Raised from 0.62/0.38 — at those values labels dissolved into whatever was
+     passing behind the panel. Contrast only; the glass itself is unchanged. */
+  --vkt-text-muted: rgba(245, 245, 246, 0.76);
+  --vkt-text-faint: rgba(245, 245, 246, 0.56);
   --vkt-red: #b01e24;
   --vkt-red-hot: #e03a41;
   --vkt-red-soft: rgba(176, 30, 36, 0.16);
@@ -122,8 +125,8 @@
   --vkt-bg: #ededf0;
   --vkt-bg-elevated: #ffffff;
   --vkt-text: #111113;
-  --vkt-text-muted: rgba(17, 17, 19, 0.66);
-  --vkt-text-faint: rgba(17, 17, 19, 0.44);
+  --vkt-text-muted: rgba(17, 17, 19, 0.74);
+  --vkt-text-faint: rgba(17, 17, 19, 0.56);
   --vkt-red: #b01e24;
   --vkt-red-hot: #c92830;
   --vkt-red-soft: rgba(176, 30, 36, 0.12);
@@ -230,6 +233,37 @@
 
   .glass-strong {
     background: var(--glass-bg-strong);
+  }
+
+  /* LEGIBILITY HALO — the fix for "text over liquid glass is hard to read".
+     Only the surfaces that actually refract get it (.glass-ios bars/panels and
+     .glass-strong panels), never ordinary cards. A soft same-as-background
+     shadow sits directly behind the glyphs, so letters keep their contrast no
+     matter what content is passing behind the panel. This is what iOS does for
+     text over dynamic backdrops: it changes NOTHING about the glass material,
+     the transparency or the refraction — it only thickens the text's own
+     contrast against whatever shows through. */
+  .glass-ios,
+  .glass-strong {
+    text-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.5),
+      0 0 6px rgba(0, 0, 0, 0.3);
+  }
+  .theme-light .glass-ios,
+  .theme-light .glass-strong {
+    text-shadow:
+      0 1px 2px rgba(255, 255, 255, 0.85),
+      0 0 6px rgba(255, 255, 255, 0.6);
+  }
+  /* Solid-filled controls (brand buttons, the active pill) sit on their own
+     opaque colour and need no halo — it would only muddy them. */
+  .glass-ios .no-halo,
+  .glass-strong .no-halo,
+  .glass-ios button[style*="var(--vkt-red)"],
+  .glass-strong button[style*="var(--vkt-red)"],
+  .glass-ios a[style*="var(--vkt-red)"],
+  .glass-strong a[style*="var(--vkt-red)"] {
+    text-shadow: none;
   }
 
   /* Small interactive chips sitting ON a liquid-glass panel: they need their

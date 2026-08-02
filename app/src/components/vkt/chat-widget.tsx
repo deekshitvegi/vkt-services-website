@@ -25,7 +25,7 @@ function Bubble({ msg }: { msg: Msg }) {
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       <div
-        className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed whitespace-pre-wrap ${isUser ? "text-white" : "glass"}`}
+        className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed whitespace-pre-wrap ${isUser ? "text-white no-halo" : "glass glass-chip"}`}
         style={
           isUser
             ? { background: "var(--vkt-red)", boxShadow: "0 2px 10px rgba(176,30,36,0.35)" }
@@ -192,8 +192,15 @@ export function ChatWidget() {
                     key={s}
                     type="button"
                     onClick={() => void send(s)}
-                    className="rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors duration-150"
-                    style={{ background: "var(--vkt-red-soft)", color: "var(--vkt-red-hot)" }}
+                    className="glass-chip rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors duration-150"
+                    // Red tint layered as an IMAGE so it sits on top of
+                    // .glass-chip's legibility background-color instead of
+                    // replacing it — the chip keeps both its pill and its blur.
+                    style={{
+                      color: "var(--vkt-red-hot)",
+                      backgroundImage:
+                        "linear-gradient(var(--vkt-red-soft), var(--vkt-red-soft))",
+                    }}
                   >
                     {s}
                   </button>
@@ -217,8 +224,12 @@ export function ChatWidget() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about our products…"
               aria-label="Message"
-              className="flex-1 rounded-full px-4 py-2.5 text-[13.5px] outline-none focus:ring-2 focus:ring-[var(--vkt-red-hot)]"
-              style={{ background: "var(--vkt-red-soft)", color: "var(--vkt-text)" }}
+              className="glass-chip flex-1 rounded-full px-4 py-2.5 text-[13.5px] outline-none focus:ring-2 focus:ring-[var(--vkt-red-hot)]"
+              style={{
+                color: "var(--vkt-text)",
+                backgroundImage:
+                  "linear-gradient(var(--vkt-red-soft), var(--vkt-red-soft))",
+              }}
             />
             <button
               type="submit"

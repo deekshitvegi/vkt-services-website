@@ -707,7 +707,11 @@ export function ProductsCatalog({ products }: { products: Product[] }) {
         <div ref={filterPanelRef} className="glass glass-strong mx-auto max-w-6xl p-3 sm:p-4">
           {filterPanelLens}
           {/* search */}
-          <div className="glass-chip flex items-center gap-3 rounded-full px-4 py-2.5" style={{ background: "var(--vkt-red-soft)" }}>
+          <div
+            className="glass-chip flex items-center gap-3 rounded-full px-4 py-2.5"
+            // tint layered as an image so .glass-chip's legibility fill survives
+            style={{ backgroundImage: "linear-gradient(var(--vkt-red-soft), var(--vkt-red-soft))" }}
+          >
             <span style={{ color: "var(--vkt-text-muted)" }}>
               <IconSearch />
             </span>
