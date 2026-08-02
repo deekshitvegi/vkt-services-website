@@ -243,7 +243,26 @@ function findCleanImage(slug) {
   return `/assets/products/clean/${slug}.png`;
 }
 
+/* Generic CATEGORY entries ("Cables", "Battery", "Duplexers", the antennas and
+ * accessories) are not a specific model, so no manufacturer datasheet can ever
+ * exist for them. Per the user's instruction — "just add generic info if
+ * brochures are not needed for them, just add info on the view details part" —
+ * they carry hand-written detail (products.generic.ts) INSTEAD of a brochure,
+ * and must not be given an auto-generated one. Read the slugs straight from
+ * products.generic.ts so the two never drift apart. */
+const GENERIC_INFO_SLUGS = (() => {
+  try {
+    const src = fs.readFileSync(path.join(APP_ROOT, "src", "data", "products.generic.ts"), "utf8");
+    const body = src.slice(src.indexOf("GENERIC_INFO"));
+    return new Set([...body.matchAll(/^\s{2}"?([a-z0-9-]+)"?:\s*\{/gm)].map((m) => m[1]));
+  } catch {
+    return new Set();
+  }
+})();
+
 function findGeneratedBrochure(slug) {
+  // Never hand a generic category a fabricated datasheet.
+  if (GENERIC_INFO_SLUGS.has(slug)) return null;
   const p = path.join(OUT_BROCHURE_GEN_DIR, slug + ".pdf");
   return fs.existsSync(p) ? `/brochures/generated/${slug}.pdf` : null;
 }
