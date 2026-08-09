@@ -605,18 +605,45 @@ const OVERRIDES: Record<string, Partial<Product>> = {
  * the user rejected before. A bad 3D preview is worse than none, so those
  * products keep their photo only. Don't retry them without real side/back
  * photos to feed multi_image_to_3d. */
-const MODEL_3D: Record<string, Partial<Product>> = Object.fromEntries(
-  [
-    "hytera-hp688",
-    "hytera-hp568",
-    "hytera-hp508",
-    "hytera-bp568",
-    "hytera-bp518",
-    "hytera-hp608",
-    "hytera-hp71xex-iia",
-    "hytera-hp79xex-iic",
-  ].map((id) => [id, { model3d: `/assets/products/models/${id}.glb`, model3dApprox: true }]),
-);
+const MODEL_3D_BASES = [
+  "hytera-hp688",
+  "hytera-hp568",
+  "hytera-hp508",
+  "hytera-bp568",
+  "hytera-bp518",
+  "hytera-hp608",
+  "hytera-hp71xex-iia",
+  "hytera-hp79xex-iic",
+  "hytera-hp708",
+  "hytera-hp788",
+  "hytera-pnc380",
+  "hytera-pnc550",
+  "hytera-pt580h-plus",
+  "kenwood-nx-1200",
+  "motorola-r2",
+  "motorola-r7",
+  "motorola-tlk-100",
+];
+
+/* A -lf / -ul913 / -is variant is the SAME physical chassis as its base model —
+ * those suffixes are a frequency plan or a safety certification, not a
+ * different body — so the variant inherits the base geometry. This mirrors what
+ * gen-products.mjs already does for datasheets across the same suffixes. */
+const MODEL_3D: Record<string, Partial<Product>> = (() => {
+  const out: Record<string, Partial<Product>> = {};
+  const attach = (id: string, glb: string) => {
+    out[id] = { model3d: `/assets/products/models/${glb}.glb`, model3dApprox: true };
+  };
+  for (const base of MODEL_3D_BASES) attach(base, base);
+  for (const p of GENERATED_PRODUCTS) {
+    if (out[p.id]) continue;
+    const base = MODEL_3D_BASES.find((b) =>
+      /^-(lf|ul913|is|lf-ul913)$/.test(p.id.slice(b.length)) && p.id.startsWith(b),
+    );
+    if (base) attach(p.id, base);
+  }
+  return out;
+})();
 
 /* ------------------------------- catalog -------------------------------- */
 
