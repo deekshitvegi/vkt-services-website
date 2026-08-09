@@ -11,6 +11,7 @@
 import { GENERATED_PRODUCTS } from "./products.generated";
 import { GENERIC_INFO } from "./products.generic";
 import { SOURCED_SPECS } from "./products.sourced-specs";
+import { NO_DATASHEET_INFO } from "./products.no-datasheet";
 
 /** The categories the catalog ships with. Admin can create more, so a stored
  *  category is just a free string — this const only fixes the known defaults
@@ -653,6 +654,7 @@ const MODEL_3D: Record<string, Partial<Product>> = (() => {
  * real manufacturer specs for makers who publish a spec table but no PDF. */
 const ALL_OVERRIDES: Record<string, Partial<Product>> = {
   ...GENERIC_INFO,
+  ...NO_DATASHEET_INFO,
   ...SOURCED_SPECS,
   ...MODEL_3D,
   ...OVERRIDES,

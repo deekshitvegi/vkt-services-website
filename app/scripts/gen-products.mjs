@@ -254,7 +254,9 @@ function slugsFromDataFile(file, marker) {
   try {
     const src = fs.readFileSync(path.join(APP_ROOT, "src", "data", file), "utf8");
     const body = src.slice(src.indexOf(marker));
-    return [...body.matchAll(/^\s{2}"?([a-z0-9-]+)"?:\s*\{/gm)].map((m) => m[1]);
+    // Entry can be an object literal (`"slug": {`) or a helper call
+    // (`"slug": lf("Brand")`), so accept either after the colon.
+    return [...body.matchAll(/^\s{2}"?([a-z0-9-]+)"?:\s*[{a-zA-Z]/gm)].map((m) => m[1]);
   } catch {
     return [];
   }
@@ -265,6 +267,7 @@ function slugsFromDataFile(file, marker) {
 const GENERIC_INFO_SLUGS = new Set([
   ...slugsFromDataFile("products.generic.ts", "GENERIC_INFO"),
   ...slugsFromDataFile("products.sourced-specs.ts", "SOURCED_SPECS"),
+  ...slugsFromDataFile("products.no-datasheet.ts", "NO_DATASHEET_INFO"),
 ]);
 
 function findGeneratedBrochure(slug) {
