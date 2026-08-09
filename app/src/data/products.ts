@@ -596,12 +596,26 @@ const OVERRIDES: Record<string, Partial<Product>> = {
  * every one carries model3dApprox and the UI labels it "3D preview ·
  * approximate". Geometry was sanity-checked against a known-good model before
  * shipping: slenderness 5.2-7.4 vs the R7's 5.85, and the front silhouettes
- * show antenna, display recess and control knob rather than a blob. */
+ * show antenna, display recess and control knob rather than a blob.
+ *
+ * Handhelds only. Box-form products (rack repeaters HR1068 / SLR5300, mobile
+ * radios HM658 / MD658) were generated and then REJECTED: from a single
+ * front-on photo they reconstruct as a flat featureless slab or a lumpy blob
+ * (measured depth 0.18 against 1.90 width), which is the "bulky/wrong" result
+ * the user rejected before. A bad 3D preview is worse than none, so those
+ * products keep their photo only. Don't retry them without real side/back
+ * photos to feed multi_image_to_3d. */
 const MODEL_3D: Record<string, Partial<Product>> = Object.fromEntries(
-  ["hytera-hp688", "hytera-hp568", "hytera-hp508", "hytera-bp568"].map((id) => [
-    id,
-    { model3d: `/assets/products/models/${id}.glb`, model3dApprox: true },
-  ]),
+  [
+    "hytera-hp688",
+    "hytera-hp568",
+    "hytera-hp508",
+    "hytera-bp568",
+    "hytera-bp518",
+    "hytera-hp608",
+    "hytera-hp71xex-iia",
+    "hytera-hp79xex-iic",
+  ].map((id) => [id, { model3d: `/assets/products/models/${id}.glb`, model3dApprox: true }]),
 );
 
 /* ------------------------------- catalog -------------------------------- */
