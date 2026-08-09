@@ -250,15 +250,22 @@ function findCleanImage(slug) {
  * they carry hand-written detail (products.generic.ts) INSTEAD of a brochure,
  * and must not be given an auto-generated one. Read the slugs straight from
  * products.generic.ts so the two never drift apart. */
-const GENERIC_INFO_SLUGS = (() => {
+function slugsFromDataFile(file, marker) {
   try {
-    const src = fs.readFileSync(path.join(APP_ROOT, "src", "data", "products.generic.ts"), "utf8");
-    const body = src.slice(src.indexOf("GENERIC_INFO"));
-    return new Set([...body.matchAll(/^\s{2}"?([a-z0-9-]+)"?:\s*\{/gm)].map((m) => m[1]));
+    const src = fs.readFileSync(path.join(APP_ROOT, "src", "data", file), "utf8");
+    const body = src.slice(src.indexOf(marker));
+    return [...body.matchAll(/^\s{2}"?([a-z0-9-]+)"?:\s*\{/gm)].map((m) => m[1]);
   } catch {
-    return new Set();
+    return [];
   }
-})();
+}
+
+/* Products that carry real hand-written or manufacturer-sourced detail instead
+ * of a datasheet must not also be handed a fabricated one. */
+const GENERIC_INFO_SLUGS = new Set([
+  ...slugsFromDataFile("products.generic.ts", "GENERIC_INFO"),
+  ...slugsFromDataFile("products.sourced-specs.ts", "SOURCED_SPECS"),
+]);
 
 function findGeneratedBrochure(slug) {
   // Never hand a generic category a fabricated datasheet.

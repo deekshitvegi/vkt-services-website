@@ -10,6 +10,7 @@
  */
 import { GENERATED_PRODUCTS } from "./products.generated";
 import { GENERIC_INFO } from "./products.generic";
+import { SOURCED_SPECS } from "./products.sourced-specs";
 
 /** The categories the catalog ships with. Admin can create more, so a stored
  *  category is just a free string — this const only fixes the known defaults
@@ -590,12 +591,31 @@ const OVERRIDES: Record<string, Partial<Product>> = {
   },
 };
 
+/* Interactive 3D previews generated from the product's own verified catalog
+ * photo. Approximate by construction (a single view can't capture the back), so
+ * every one carries model3dApprox and the UI labels it "3D preview ·
+ * approximate". Geometry was sanity-checked against a known-good model before
+ * shipping: slenderness 5.2-7.4 vs the R7's 5.85, and the front silhouettes
+ * show antenna, display recess and control knob rather than a blob. */
+const MODEL_3D: Record<string, Partial<Product>> = Object.fromEntries(
+  ["hytera-hp688", "hytera-hp568", "hytera-hp508", "hytera-bp568"].map((id) => [
+    id,
+    { model3d: `/assets/products/models/${id}.glb`, model3dApprox: true },
+  ]),
+);
+
 /* ------------------------------- catalog -------------------------------- */
 
 /* Generic category info (Antenna & RF parts, Accessories) fills in the entries
  * that are a product *type* rather than a named model; the hand-written
- * OVERRIDES above win wherever both define a product. */
-const ALL_OVERRIDES: Record<string, Partial<Product>> = { ...GENERIC_INFO, ...OVERRIDES };
+ * OVERRIDES above win wherever both define a product. SOURCED_SPECS carries
+ * real manufacturer specs for makers who publish a spec table but no PDF. */
+const ALL_OVERRIDES: Record<string, Partial<Product>> = {
+  ...GENERIC_INFO,
+  ...SOURCED_SPECS,
+  ...MODEL_3D,
+  ...OVERRIDES,
+};
 
 export const PRODUCTS: Product[] = GENERATED_PRODUCTS.map((p) =>
   ALL_OVERRIDES[p.id] ? { ...p, ...ALL_OVERRIDES[p.id] } : p,
