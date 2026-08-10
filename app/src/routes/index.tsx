@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ClientOnly, SmoothScroll } from "../components/vkt/motion";
 import { CursorGlow, Magnetic, TiltCard } from "../components/vkt/chrome";
-import { ScrollFilm } from "../components/vkt/scroll-film";
+import { HeroTeardown } from "../components/vkt/hero-teardown";
 import { StatStrip } from "../components/vkt/stat-strip";
 import {
   Parallax,
@@ -94,165 +94,31 @@ function Index() {
         <SignalMeter />
       </ClientOnly>
 
-      {/* ============ HERO (split: text left, tower right) ============ */}
-      <section className="relative flex min-h-[100svh] items-center px-6 pt-28 pb-20">
-        {/* tower background biased right; a left-to-right fade keeps the text
-            readable and lets the tower breathe on the right — which flows
-            straight into the tower scroll-film section below */}
-        <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-          <ClientOnly
-            fallback={
-              <>
-                <img src="/assets/hero-tower.jpg" alt="" className="img-dark h-full w-full object-cover object-[72%_center]" />
-                <img src="/assets/hero-tower-day.jpg" alt="" className="img-light h-full w-full object-cover object-[72%_center]" />
-              </>
-            }
-          >
-            <Parallax speed={-0.12} className="h-[118%] w-full">
-              <img
-                src="/assets/hero-tower.jpg"
-                alt=""
-                className="img-dark h-full w-full object-cover object-[72%_center]"
-                fetchPriority="high"
-              />
-              <img
-                src="/assets/hero-tower-day.jpg"
-                alt=""
-                className="img-light h-full w-full object-cover object-[72%_center]"
-                fetchPriority="high"
-              />
-            </Parallax>
-          </ClientOnly>
-          {/* theme-aware veil so text stays readable in both modes */}
-          <div className="absolute inset-0" style={{ background: "var(--hero-veil)" }} />
-          {/* left-to-right fade: solid on the left where the text sits, clearing
-              to reveal the tower on the right */}
-          <div
-            className="absolute inset-0"
-            style={{ background: "linear-gradient(90deg, var(--hero-fade) 0%, var(--hero-fade) 30%, transparent 80%)" }}
-          />
-          <div
-            className="absolute inset-x-0 bottom-0 h-48"
-            style={{ background: "linear-gradient(transparent, var(--hero-fade))" }}
-          />
-        </div>
-
-        <div className="relative z-10 mx-auto w-full max-w-6xl">
-          <div className="max-w-xl text-left">
-            {/* slim brand eyebrow — replaces the large radar emblem for a cleaner,
-                less-busy hero (the tower photo already carries the signal rings) */}
-            <div className="glass mb-8 inline-flex items-center gap-2.5 px-4 py-2" style={{ borderRadius: 999 }}>
-            <img src="/assets/vkt-logo.png" alt="" width={20} height={20} className="h-5 w-5 object-contain" draggable={false} />
-            <span className="text-[11px] font-medium tracking-[0.2em] uppercase sm:text-[11.5px]" style={{ color: "var(--vkt-text-muted)" }}>
-              Authorized Hytera Partner · Since 2008
-            </span>
-          </div>
-
-          <WordRise
-            text="Empowering critical communications"
-            className="max-w-3xl text-4xl font-bold tracking-tight text-balance sm:text-5xl md:text-6xl lg:text-[68px] lg:leading-[1.05]"
-          />
-          <p
-            className="mt-5 max-w-xl text-[15.5px] leading-relaxed sm:text-lg"
-            style={{ color: "var(--vkt-text-muted)" }}
-          >
-            Mission-critical radio, security and connectivity solutions —
-            trusted across India since 2008.
-          </p>
-
-          <div className="mt-9 flex flex-wrap items-center gap-4">
-            <ClientOnly
-              fallback={
-                <a
-                  href="#channels"
-                  className="rounded-full px-7 py-3.5 text-[15px] font-semibold text-white"
-                  style={{ background: "var(--vkt-red)" }}
-                >
-                  Explore the catalog
-                </a>
-              }
-            >
-              <Magnetic>
-                <a
-                  href="#channels"
-                  className="inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-[15px] font-semibold text-white transition-transform duration-150 active:scale-[0.94]"
-                  style={{
-                    background: "var(--vkt-red)",
-                    boxShadow:
-                      "0 6px 28px rgba(176,30,36,0.42), inset 0 1px 0 rgba(255,255,255,0.22)",
-                  }}
-                >
-                  Explore the catalog
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-                    <path d="M5 12h14M13 6l6 6-6 6" />
-                  </svg>
-                </a>
-              </Magnetic>
-            </ClientOnly>
-            <ClientOnly
-              fallback={
-                <a href="#contact" className="glass rounded-full px-7 py-3.5 text-[15px] font-semibold">
-                  Talk to us
-                </a>
-              }
-            >
-              <Magnetic>
-                <a
-                  href="#contact"
-                  className="glass inline-flex items-center rounded-full px-7 py-3.5 text-[15px] font-semibold transition-transform duration-150 active:scale-[0.94]"
-                  style={{ borderRadius: 999 }}
-                >
-                  Talk to us
-                </a>
-              </Magnetic>
-            </ClientOnly>
-          </div>
-          </div>
-        </div>
-
-        {/* scroll cue */}
-        <div
-          className="absolute bottom-7 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10.5px] tracking-[0.3em]"
-          style={{ color: "var(--vkt-text-faint)" }}
-          aria-hidden="true"
-        >
-          SCROLL
-          <span className="relative block h-8 w-[1.5px] overflow-hidden rounded-full" style={{ background: "var(--vkt-line)" }}>
-            <span
-              className="absolute inset-x-0 top-0 h-3 rounded-full"
-              style={{
-                background: "var(--vkt-red-hot)",
-                animation: "shimmer-sweep 1.8s ease-in-out infinite",
-                transform: "translateY(-100%)",
-              }}
-            />
-          </span>
-        </div>
-      </section>
-
-      {/* ============ SCROLL-SCRUBBED FILM ============ */}
-      <section aria-label="VKT signal film">
-        <ClientOnly
-          fallback={
-            <div className="mx-auto max-w-6xl px-6">
-              <div className="glass glass-glow overflow-hidden">
-                <img
-                  src="/assets/film/f_0001.jpg"
-                  alt="Telecommunications tower at night with red signal rings"
-                  className="img-dark w-full object-cover"
-                />
-                <img
-                  src="/assets/film-day/f_0001.jpg"
-                  alt="Telecommunications tower in daylight with red signal rings"
-                  className="img-light w-full object-cover"
-                />
-              </div>
+      {/* ============ OPENING: SCROLL-DRIVEN RADIO TEARDOWN ============
+          Replaces the former split hero + tower scroll-film. Both of those
+          components still exist (hero-tower.jpg, ScrollFilm, /assets/film*) so
+          this is a one-import revert if the teardown is ever dropped. */}
+      <ClientOnly
+        fallback={
+          <section className="relative flex min-h-[100svh] items-center justify-center px-6">
+            <div className="teardown-sky absolute inset-0" aria-hidden="true" />
+            <div className="teardown-veil absolute inset-0" aria-hidden="true" />
+            <div className="relative z-10 max-w-2xl text-center">
+              <h1
+                className="font-semibold leading-[0.86] tracking-[-0.03em]"
+                style={{ fontSize: "clamp(2.9rem, 13vw, 11rem)" }}
+              >
+                UNBROKEN
+              </h1>
+              <p className="mt-6 text-[15px]" style={{ color: "var(--vkt-text-muted)" }}>
+                Mission-critical radio for teams whose work does not pause when the network does.
+              </p>
             </div>
-          }
-        >
-          <ScrollFilm />
-        </ClientOnly>
-      </section>
+          </section>
+        }
+      >
+        <HeroTeardown />
+      </ClientOnly>
 
       {/* ============ TRUST BAND ============ */}
       <section className="relative px-6 py-14">

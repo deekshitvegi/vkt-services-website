@@ -266,6 +266,84 @@
     text-shadow: none;
   }
 
+  /* ---------------- home teardown hero ---------------- */
+
+  /* Photographic forest-floor backdrop. Four plates cover both themes and both
+     orientations for ~460KB total — the same coverage as a scrubbed frame
+     sequence would need ~100MB+ for, which is why the handset itself is live 3D
+     over this rather than pre-rendered video. A colour underlay paints first so
+     the section never flashes white while the plate decodes.
+     Landscape is the default; the portrait plate takes over below the aspect
+     breakpoint so phones get a composed shot instead of a cropped one. */
+  .teardown-sky {
+    background-color: #05070a;
+    background-image: url("/assets/hero/moss-dark-wide.jpg");
+    background-size: cover;
+    background-position: center 62%;
+  }
+  .theme-light .teardown-sky {
+    background-color: #dfe6e2;
+    background-image: url("/assets/hero/moss-day-wide.jpg");
+  }
+  @media (max-aspect-ratio: 85/100) {
+    .teardown-sky {
+      background-image: url("/assets/hero/moss-dark-tall.jpg");
+    }
+    .theme-light .teardown-sky {
+      background-image: url("/assets/hero/moss-day-tall.jpg");
+    }
+  }
+
+  /* Vignette + floor haze that sits over the canvas so the handset feels lit
+     inside the scene rather than pasted on top of it. */
+  .teardown-veil {
+    pointer-events: none;
+    background:
+      radial-gradient(110% 75% at 50% 45%, transparent 40%, rgba(0, 0, 0, 0.55) 100%),
+      linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 22%, transparent 72%, rgba(0, 0, 0, 0.6) 100%);
+  }
+  .theme-light .teardown-veil {
+    background:
+      radial-gradient(110% 75% at 50% 45%, transparent 45%, rgba(30, 40, 30, 0.2) 100%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, transparent 22%, transparent 72%, rgba(255, 255, 255, 0.45) 100%);
+  }
+
+  /* Part call-outs, positioned from projected 3D coordinates each frame. */
+  .teardown-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    /* hidden until the render loop places it in its progress window — without
+       this they all flash on at 0% before the first frame runs */
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.7rem 0.3rem 0.45rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    color: var(--vkt-text);
+    background: rgba(10, 12, 14, 0.55);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4);
+    backdrop-filter: blur(10px) saturate(1.4);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    transition: opacity 0.35s ease;
+    will-change: transform, opacity;
+  }
+  .theme-light .teardown-label {
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: inset 0 0 0 1px rgba(17, 17, 19, 0.12);
+  }
+  .teardown-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--vkt-red-hot);
+    box-shadow: 0 0 8px var(--vkt-red-hot);
+  }
+
   /* Small interactive chips sitting ON a liquid-glass panel: they need their
      own micro-blur + tint or the content refracting through the panel shows
      crisply behind their label and kills legibility. */
