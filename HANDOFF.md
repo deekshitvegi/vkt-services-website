@@ -2,7 +2,18 @@
 
 This file is for a fresh Claude Code session picking up this project with no prior conversation memory. Read this fully before touching anything. There is also a persistent auto-memory system for this project directory (separate from this repo) that a Claude session may already have access to — this file is the authoritative, explicit handoff regardless.
 
-## Latest session update (2026-07-15)
+## Session update (2026-11-21)
+
+- **Shareable static preview.** `app/preview/` builds a server-free copy of the public site (all 6 pages, 140 products, compare, brochures) for the user's private preview page (https://claude.ai/artifact/Tn3fjLKaCVji3Y2fB7gAZH). Rebuild with `node preview/build.mjs <outDir>` from `app/`, then re-upload `<outDir>/vkt-services.html` + the files in `<outDir>/manifest.json` batches to the same artifact. It reuses the real routes/components unchanged; shims replace the server pieces (memory routing synced to `#products`/`#about`/`#contact-us` hashes, bundled catalog instead of the admin store, chat explains it needs the live site). Not in the preview: 3D (the host does not serve .glb), the Google map, admin, real chat answers. The production build is not affected.
+- **Verified this session:** `tsc --noEmit` clean, `vite build` passes, the admin dev bypass compiles to `return false`, and the production server bundle (`dist/server/server.js`, a `fetch` handler) runs under plain Node. Hostinger still needs a small Node HTTP wrapper that also serves `dist/client`; admin edits (`app/data/admin-products.json`) and uploads (`public/uploads/`) write to local files that a production build does not serve and a redeploy can wipe.
+- **Open findings, reported to the user, not yet fixed:**
+  - Em-dashes in user-visible copy: `app-meta.json` title, home hero subtitle + about teaser, products intro, chat greeting, two product-detail lines, compare footer, contact map title.
+  - Confidence footer missing on researched PDFs hp608, hp708, hm788, r7, tlk-100 and on all 8 original company PDFs (only nx-1200, r2, xir-p6600i, xir-p6620i are stamped).
+  - Google Custom Search JSON API is closed to new customers and shuts down 2027-01-01, so "Find photos online" needs a replacement.
+  - Default chat model `gemini-2.5-flash` may already be retired; pick a current model when the user supplies a key.
+  - 3 original company PDFs (PNC460U, MNC360, PNC360S) are unused because those products are not in the catalog.
+
+## Earlier session update (2026-07-15)
 
 - **The project is now version-controlled on GitHub.** The full `app/` (696 files) was committed — it had never been in git before; the repo only tracked a dead legacy root-level SPA. Pushed to a **new private repo `github.com/deekshitvegi/vkt-services-website`** (remote `origin`). The old static Pages repo remote was renamed `pages-legacy` and left untouched. Commit going forward is normal; push to `origin`.
 - **Product comparison feature: DONE and verified**, then **redesigned per user feedback** (see `app/src/components/vkt/product-compare.tsx` + wiring in `products-catalog.tsx`). The first version used a floating bottom tray; the user said it looked bad and that on mobile you couldn't see the selected products (it fought the phone tab bar + chat FAB). **Replaced with `CompareStrip`** — a strip inside the sticky filter bar that shows every picked product as a visible, removable thumbnail (+ empty slots + Compare button). The overlay (sticky header/label column, unioned datasheet specs, honest "—") now also has a **"Show differences only" toggle**. Verified mobile, dark + light. `CompareTray` is gone; don't reintroduce a bottom bar.

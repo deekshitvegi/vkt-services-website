@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VKT Services Website</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" />
+    <style>
+      /* Unlayered on purpose: restores the site's base type over a host page
+         reset, which would otherwise win against the layered site styles. */
+      html { color-scheme: dark; }
+      html.theme-light { color-scheme: light; }
+      body {
+        margin: 0;
+        font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        background-color: var(--vkt-bg, #0a0a0b);
+        color: var(--vkt-text, #f5f5f6);
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          var t = null;
+          try { t = localStorage.getItem("vkt-theme"); } catch (e) {}
+          var host = document.documentElement.getAttribute("data-theme");
+          if (!t && (host === "light" || host === "dark")) t = host;
+          if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          var c = document.documentElement.classList;
+          c.remove("theme-light", "theme-dark");
+          c.add(t === "light" ? "theme-light" : "theme-dark");
+          document.documentElement.style.colorScheme = t;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="vkt-root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
