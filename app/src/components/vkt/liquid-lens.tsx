@@ -170,7 +170,14 @@ export function LiquidLensFilter({
         {/* Region extends past the box so the rim can pull neighbouring content
             INTO the capsule. The flood keeps everything the map doesn't cover
             neutral. */}
-        <filter id={id} x="-25%" y="-25%" width="150%" height="150%" colorInterpolationFilters="sRGB">
+        <filter
+          id={id}
+          x="-25%"
+          y="-25%"
+          width="150%"
+          height="150%"
+          colorInterpolationFilters="sRGB"
+        >
           <feFlood floodColor={NEUTRAL} result="flood" />
           <feImage
             href={map}
@@ -186,17 +193,59 @@ export function LiquidLensFilter({
           {chromatic ? (
             <>
               {/* Each channel bends by a different amount -> rainbow rim. */}
-              <feDisplacementMap in="SourceGraphic" in2="map" scale={strength + dispersion} xChannelSelector="R" yChannelSelector="G" result="dR" />
-              <feDisplacementMap in="SourceGraphic" in2="map" scale={strength} xChannelSelector="R" yChannelSelector="G" result="dG" />
-              <feDisplacementMap in="SourceGraphic" in2="map" scale={strength - dispersion} xChannelSelector="R" yChannelSelector="G" result="dB" />
-              <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cR" />
-              <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cG" />
-              <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cB" />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="map"
+                scale={strength + dispersion}
+                xChannelSelector="R"
+                yChannelSelector="G"
+                result="dR"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="map"
+                scale={strength}
+                xChannelSelector="R"
+                yChannelSelector="G"
+                result="dG"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="map"
+                scale={strength - dispersion}
+                xChannelSelector="R"
+                yChannelSelector="G"
+                result="dB"
+              />
+              <feColorMatrix
+                in="dR"
+                type="matrix"
+                values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                result="cR"
+              />
+              <feColorMatrix
+                in="dG"
+                type="matrix"
+                values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                result="cG"
+              />
+              <feColorMatrix
+                in="dB"
+                type="matrix"
+                values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
+                result="cB"
+              />
               <feBlend in="cR" in2="cG" mode="screen" result="cRG" />
               <feBlend in="cRG" in2="cB" mode="screen" />
             </>
           ) : (
-            <feDisplacementMap in="SourceGraphic" in2="map" scale={strength} xChannelSelector="R" yChannelSelector="G" />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="map"
+              scale={strength}
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
           )}
         </filter>
       </defs>

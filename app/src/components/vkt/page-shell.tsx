@@ -3,7 +3,6 @@
  * consistent hero band. Home keeps its own bespoke layout. */
 import type { ReactNode } from "react";
 import { ClientOnly, SmoothScroll } from "./motion";
-import { CursorGlow } from "./chrome";
 import { SignalMeter, WordRise } from "./scroll-effects";
 import { SiteFooter } from "./site-footer";
 
@@ -12,7 +11,6 @@ export function PageShell({ children }: { children: ReactNode }) {
     <div className="relative overflow-x-clip">
       <ClientOnly>
         <SmoothScroll />
-        <CursorGlow />
         <SignalMeter />
       </ClientOnly>
       <main>{children}</main>
@@ -33,7 +31,7 @@ export function PageHero({
   return (
     <section className="relative px-6 pt-32 pb-6 sm:pt-36">
       <div className="mx-auto max-w-6xl">
-        <p className="font-mono text-xs tracking-[0.3em]" style={{ color: "var(--vkt-red-hot)" }}>
+        <p className="font-mono text-xs tracking-[0.3em]" style={{ color: "var(--vkt-eyebrow)" }}>
           {label}
         </p>
         <WordRise
@@ -42,7 +40,10 @@ export function PageHero({
           className="mt-3 max-w-3xl text-4xl font-bold tracking-tight text-balance sm:text-5xl md:text-6xl"
         />
         {children ? (
-          <p className="mt-5 max-w-2xl text-[15.5px] leading-relaxed" style={{ color: "var(--vkt-text-muted)" }}>
+          <p
+            className="mt-5 max-w-2xl text-[15.5px] leading-relaxed"
+            style={{ color: "var(--vkt-text-muted)" }}
+          >
             {children}
           </p>
         ) : null}

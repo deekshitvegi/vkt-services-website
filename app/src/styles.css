@@ -100,6 +100,12 @@
   --vkt-red: #b01e24;
   --vkt-red-hot: #e03a41;
   --vkt-red-soft: rgba(176, 30, 36, 0.16);
+  /* Eyebrow / section-label / card-icon accent. This used to be brand red on
+     every section heading and every card icon, which made red read as
+     decoration rather than emphasis and gave the whole site a uniform tint.
+     Red is now reserved for things that actually ACT: primary buttons, the
+     active tab, focus rings, destructive states. */
+  --vkt-eyebrow: rgba(245, 245, 246, 0.58);
   --vkt-line: rgba(245, 245, 246, 0.09);
 
   /* liquid glass — dark calibration.
@@ -114,7 +120,7 @@
     0 1px 2px rgba(0, 0, 0, 0.4),
     0 12px 32px rgba(0, 0, 0, 0.45),
     0 32px 80px rgba(0, 0, 0, 0.35);
-  --glass-glow: 0 0 48px rgba(176, 30, 36, 0.18);
+  --glass-glow: 0 0 0 rgba(0, 0, 0, 0);
   --hero-veil: rgba(10, 10, 11, 0.34);
   --hero-fade: rgba(10, 10, 11, 1);
 }
@@ -130,6 +136,7 @@
   --vkt-red: #b01e24;
   --vkt-red-hot: #c92830;
   --vkt-red-soft: rgba(176, 30, 36, 0.12);
+  --vkt-eyebrow: rgba(17, 17, 19, 0.58);
   --vkt-line: rgba(17, 17, 19, 0.13);
 
   /* liquid glass — light calibration: brighter + more opaque than the page
@@ -142,7 +149,7 @@
     0 1px 2px rgba(17, 17, 19, 0.07),
     0 12px 32px rgba(17, 17, 19, 0.11),
     0 32px 80px rgba(17, 17, 19, 0.09);
-  --glass-glow: 0 0 48px rgba(176, 30, 36, 0.1);
+  --glass-glow: 0 0 0 rgba(0, 0, 0, 0);
   --hero-veil: rgba(237, 237, 240, 0.18);
   --hero-fade: rgba(237, 237, 240, 1);
 }
@@ -266,6 +273,163 @@
     text-shadow: none;
   }
 
+  /* ---------------- home photographic hero ---------------- */
+
+  /* Each scroll stage is a full-bleed still. `cover` plus a low focal point
+     keeps the subject framed at any aspect, so the wide plates crop sensibly on
+     phones; the hero stage additionally swaps to a purpose-shot tall version.
+     scale() is driven per frame by the ken-burns loop, so transform must not be
+     set here. */
+  .hero-shot {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center 62%;
+    background-repeat: no-repeat;
+    will-change: transform, opacity;
+    transform-origin: center 62%;
+  }
+  .hero-shot--shot-hero {
+    background-image: url("/assets/hero/shot-hero-wide-dark.jpg");
+  }
+  .hero-shot--shot-detail {
+    background-image: url("/assets/hero/shot-detail-wide-dark.jpg");
+  }
+  .hero-shot--shot-range {
+    background-image: url("/assets/hero/shot-range-wide-dark.jpg");
+  }
+  .theme-light .hero-shot--shot-hero {
+    background-image: url("/assets/hero/shot-hero-wide-day.jpg");
+  }
+  .theme-light .hero-shot--shot-detail {
+    background-image: url("/assets/hero/shot-detail-wide-day.jpg");
+  }
+  .theme-light .hero-shot--shot-range {
+    background-image: url("/assets/hero/shot-range-wide-day.jpg");
+  }
+  @media (max-aspect-ratio: 85/100) {
+    .hero-shot--shot-hero {
+      background-image: url("/assets/hero/shot-hero-tall-dark.jpg");
+    }
+  }
+
+  /* The scroll-scrubbed film. It replaces the three stills, but ONLY for the
+     landscape dark presentation it was actually cut for — everything else keeps
+     the stills until its own version exists. Gate is a single media query so
+     there is exactly one place to widen when the other cuts land.
+
+     Not `display:none` on the video: a hidden element may never fetch or decode,
+     and the scrub needs frames ready. It is layered under the stills instead,
+     and the stills lift off it when the film is in play. */
+  .hero-film-video {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    object-position: center 62%;
+    opacity: 0;
+    z-index: 0;
+  }
+  /* No media query decides this any more. There are now four cuts (wide/tall x
+     dark/day), so the film is available everywhere and the only question is
+     whether the chosen file actually loaded. That is a runtime fact, not a
+     viewport fact, so the component sets `.hero-film--film-on` once the video
+     reports a usable duration and the stills lift off only then. A missing or
+     failed file therefore degrades to the stills on its own, with no gate to
+     keep in sync — an earlier aspect-ratio gate silently swapped the hero back
+     to the stills on merely tall-ish windows and read as the old site
+     returning. */
+  .hero-film--film-on .hero-film-video {
+    opacity: 1;
+  }
+  .hero-film--film-on .hero-shot {
+    opacity: 0 !important;
+  }
+
+  /* Veil: holds the type legible over photography without washing the image
+     out. Heavier top and bottom, where the wordmark and the copy sit.
+
+     The lower ramp starts at 38%, not 46%. The copy block sits around 55-65% of
+     the frame, which the old curve left almost completely clear — fine over the
+     dark cut, unreadable over the daylight one. */
+  .hero-film-veil {
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.12) 26%, rgba(0, 0, 0, 0.06) 34%, rgba(0, 0, 0, 0.44) 52%, rgba(0, 0, 0, 0.62) 62%, rgba(0, 0, 0, 0.74) 82%, rgba(0, 0, 0, 0.88) 100%),
+      radial-gradient(120% 80% at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.42) 100%);
+  }
+  /* Light theme needs MORE scrim, not less. Dark text on a pale, bright,
+     high-detail daylight frame has far less inherent separation than light text
+     on a near-black one, so the same curve that works in dark mode leaves the
+     copy sitting in mush. */
+  /* Light runs well BELOW the dark curve — about 43% of its alphas. Equal alpha
+     is not equal perceived masking: white at 0.62 over a bright daylight frame
+     sits close to the image's own luminance so the midtones collapse, while
+     black at 0.62 over a near-black frame still lets highlights punch through.
+     Earlier passes ran light heavier than dark, then matched it, then removed
+     it entirely; with it off the copy fell to ~1.1:1 against dark stones behind
+     it. This is the middle ground: the moss and stones keep their detail and
+     the type still clears the floor. */
+  .theme-light .hero-film-veil {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.27) 0%, rgba(255, 255, 255, 0.05) 26%, rgba(255, 255, 255, 0.03) 34%, rgba(255, 255, 255, 0.19) 52%, rgba(255, 255, 255, 0.27) 62%, rgba(255, 255, 255, 0.33) 82%, rgba(255, 255, 255, 0.4) 100%),
+      radial-gradient(120% 80% at 50% 50%, transparent 55%, rgba(255, 255, 255, 0.16) 100%);
+  }
+
+  /* Legibility halo on the hero copy — the same tool the glass surfaces use,
+     applied here because the backdrop is photography rather than a material.
+     The halo is painted in the BACKGROUND colour, so it reads as the type
+     pushing the image away from itself rather than as a drop shadow. Fixing the
+     text this way keeps the photograph at full strength, which is the whole
+     point of the opening. */
+  .hero-film-copy {
+    text-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.55),
+      0 2px 14px rgba(0, 0, 0, 0.45);
+  }
+  .theme-light .hero-film-copy {
+    text-shadow:
+      0 1px 2px rgba(255, 255, 255, 0.9),
+      0 0 12px rgba(255, 255, 255, 0.75);
+  }
+  /* Solid brand-filled controls sit on their own colour and must opt out, or
+     the halo bleeds a pale rim around the label. Mirrors `.no-halo` elsewhere. */
+  .hero-film-copy a[class*="text-white"],
+  .hero-film-copy .no-halo {
+    text-shadow: none;
+  }
+
+  .hero-wordmark {
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+  }
+  .theme-light .hero-wordmark {
+    text-shadow: 0 2px 20px rgba(255, 255, 255, 0.8);
+  }
+
+  /* The hero kicker is 11px and tracked wide, so it needs the full 4.5:1. The
+     hot red clears that against the dark cut but measured 4.31:1 against the
+     pale daylight one; the deeper brand red takes it to 5.4:1. Both are the
+     established palette, so nothing new is introduced. */
+  .hero-film-kicker {
+    color: var(--vkt-eyebrow);
+  }
+
+  /* The headline. A high-contrast serif, tracked tight and set very large, so
+     the photograph reads through and around it like the reference. */
+  .hero-wordmark {
+    font-family: "Playfair Display", "Times New Roman", ui-serif, Georgia, serif;
+    font-weight: 500;
+    font-size: clamp(3.2rem, 15vw, 13rem);
+    line-height: 0.84;
+    letter-spacing: -0.015em;
+    color: var(--vkt-text);
+    text-shadow: 0 8px 60px rgba(0, 0, 0, 0.6);
+  }
+  .theme-light .hero-wordmark {
+    text-shadow: 0 8px 60px rgba(255, 255, 255, 0.75);
+  }
+
   /* ---------------- home teardown hero ---------------- */
 
   /* Photographic forest-floor backdrop. Four plates cover both themes and both
@@ -306,6 +470,36 @@
     background:
       radial-gradient(110% 75% at 50% 45%, transparent 45%, rgba(30, 40, 30, 0.2) 100%),
       linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, transparent 22%, transparent 72%, rgba(255, 255, 255, 0.45) 100%);
+  }
+
+  /* Model name plates under each unit in the hero lineup. */
+  .lineup-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    white-space: nowrap;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--vkt-text);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+    transition: opacity 0.4s ease;
+    will-change: transform, opacity;
+  }
+  .theme-light .lineup-label {
+    text-shadow: 0 2px 10px rgba(255, 255, 255, 0.8);
+  }
+  .lineup-kind {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    color: var(--vkt-red-hot);
   }
 
   /* Part call-outs, positioned from projected 3D coordinates each frame. */
@@ -448,26 +642,6 @@
   }
   .theme-light .img-light {
     display: block;
-  }
-
-  /* custom cursor glow dot */
-  .cursor-glow {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 320px;
-    height: 320px;
-    margin: -160px 0 0 -160px;
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 40;
-    background: radial-gradient(
-      circle,
-      rgba(176, 30, 36, 0.14) 0%,
-      rgba(176, 30, 36, 0.05) 40%,
-      transparent 70%
-    );
-    will-change: transform;
   }
 
   /* ---- iOS-27-style Liquid Glass (tab bar material) ----

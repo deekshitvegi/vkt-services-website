@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "nav": [
+    {
+      "id": "nav_products",
+      "label": "Products",
+      "href": "/products"
+    },
+    {
+      "id": "nav_solutions",
+      "label": "Solutions",
+      "href": "/solutions"
+    },
+    {
+      "id": "nav_support",
+      "label": "Support",
+      "href": "/support"
+    },
+    {
+      "id": "nav_about",
+      "label": "About",
+      "href": "/about"
+    },
+    {
+      "id": "nav_contact",
+      "label": "Contact",
+      "href": "/contact"
+    }
+  ],
+  "pages": [],
+  "content": {}
+}

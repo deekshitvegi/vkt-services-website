@@ -28,7 +28,7 @@ function Bubble({ msg }: { msg: Msg }) {
         className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed whitespace-pre-wrap ${isUser ? "text-white no-halo" : "glass glass-chip"}`}
         style={
           isUser
-            ? { background: "var(--vkt-red)", boxShadow: "0 2px 10px rgba(176,30,36,0.35)" }
+            ? { background: "var(--vkt-red)", boxShadow: "0 1px 2px rgba(0,0,0,0.18)" }
             : { color: "var(--vkt-text)" }
         }
       >
@@ -98,7 +98,10 @@ export function ChatWidget() {
     } catch {
       setMessages((m) => [
         ...m,
-        { role: "assistant", content: "Network error. Please try again, or email vktechn@gmail.com." },
+        {
+          role: "assistant",
+          content: "Network error. Please try again, or email vktechn@gmail.com.",
+        },
       ]);
     } finally {
       setBusy(false);
@@ -117,14 +120,30 @@ export function ChatWidget() {
         aria-label={open ? "Close assistant" : "Open assistant"}
         aria-expanded={open}
         className="glass-ios fixed right-4 bottom-[104px] z-[60] flex h-14 w-14 items-center justify-center rounded-full transition-transform duration-200 hover:scale-105 active:scale-95 md:right-6 md:bottom-6"
-        style={{ color: "var(--vkt-red-hot)" }}
+        style={{ color: "var(--vkt-eyebrow)" }}
       >
         {open ? (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-6 w-6"
+          >
             <path d="M6 9l6 6 6-6" />
           </svg>
         ) : (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-[26px] w-[26px]">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-[26px] w-[26px]"
+          >
             <path d="M20 11.5a7.5 8 0 0 1-10.9 7.1L4 20l1.5-4.2A8 7.5 0 1 1 20 11.5z" />
             <path d="M9 10.5h6M9 13.5h4" />
           </svg>
@@ -142,16 +161,36 @@ export function ChatWidget() {
         >
           {chatPanelLens}
           {/* header */}
-          <div className="flex items-center gap-3 border-b px-4 py-3" style={{ borderColor: "var(--glass-border)" }}>
-            <span className="relative flex h-9 w-9 items-center justify-center rounded-full" style={{ background: "var(--vkt-red-soft)", color: "var(--vkt-red-hot)" }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]">
+          <div
+            className="flex items-center gap-3 border-b px-4 py-3"
+            style={{ borderColor: "var(--glass-border)" }}
+          >
+            <span
+              className="relative flex h-9 w-9 items-center justify-center rounded-full"
+              style={{ background: "var(--vkt-red-soft)", color: "var(--vkt-eyebrow)" }}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-[18px] w-[18px]"
+              >
                 <path d="M20 11.5a7.5 8 0 0 1-10.9 7.1L4 20l1.5-4.2A8 7.5 0 1 1 20 11.5z" />
               </svg>
             </span>
             <div className="flex-1">
               <p className="text-[14px] font-semibold leading-tight">VKT Assistant</p>
-              <p className="flex items-center gap-1.5 text-[11px]" style={{ color: "var(--vkt-text-faint)" }}>
-                <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: "#22c55e", boxShadow: "0 0 6px #22c55e" }} />
+              <p
+                className="flex items-center gap-1.5 text-[11px]"
+                style={{ color: "var(--vkt-text-faint)" }}
+              >
+                <span
+                  className="inline-block h-1.5 w-1.5 rounded-full"
+                  style={{ background: "#22c55e", boxShadow: "0 0 6px #22c55e" }}
+                />
                 Online
               </p>
             </div>
@@ -162,14 +201,25 @@ export function ChatWidget() {
               className="rounded-full p-1.5"
               style={{ color: "var(--vkt-text-muted)" }}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-5 w-5">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                className="h-5 w-5"
+              >
                 <path d="M18 6L6 18M6 6l12 12" />
               </svg>
             </button>
           </div>
 
           {/* messages */}
-          <div ref={scrollRef} data-lenis-prevent className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4">
+          <div
+            ref={scrollRef}
+            data-lenis-prevent
+            className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4"
+          >
             {messages.map((m, i) => (
               <Bubble key={i} msg={m} />
             ))}
@@ -197,9 +247,8 @@ export function ChatWidget() {
                     // .glass-chip's legibility background-color instead of
                     // replacing it — the chip keeps both its pill and its blur.
                     style={{
-                      color: "var(--vkt-red-hot)",
-                      backgroundImage:
-                        "linear-gradient(var(--vkt-red-soft), var(--vkt-red-soft))",
+                      color: "var(--vkt-eyebrow)",
+                      backgroundImage: "linear-gradient(var(--vkt-red-soft), var(--vkt-red-soft))",
                     }}
                   >
                     {s}
@@ -227,8 +276,7 @@ export function ChatWidget() {
               className="glass-chip flex-1 rounded-full px-4 py-2.5 text-[13.5px] outline-none focus:ring-2 focus:ring-[var(--vkt-red-hot)]"
               style={{
                 color: "var(--vkt-text)",
-                backgroundImage:
-                  "linear-gradient(var(--vkt-red-soft), var(--vkt-red-soft))",
+                backgroundImage: "linear-gradient(var(--vkt-red-soft), var(--vkt-red-soft))",
               }}
             />
             <button
@@ -238,7 +286,15 @@ export function ChatWidget() {
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition-transform duration-150 active:scale-90 disabled:opacity-40"
               style={{ background: "var(--vkt-red)" }}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-[18px] w-[18px]"
+              >
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
             </button>

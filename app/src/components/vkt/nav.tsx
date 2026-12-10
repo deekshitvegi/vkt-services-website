@@ -5,16 +5,15 @@ import { Link } from "@tanstack/react-router";
 import { ThemeToggle } from "./chrome";
 import { GlidingTabs, type GlideTab } from "./gliding-tabs";
 import { useGlassBarLens } from "./liquid-lens";
-
-const TABS: GlideTab[] = [
-  { label: "Products", to: "/products" },
-  { label: "Solutions", to: "/solutions" },
-  { label: "Support", to: "/support" },
-  { label: "About", to: "/about" },
-  { label: "Contact", to: "/contact" },
-];
+import { useNav } from "../../lib/site/use-nav";
 
 export function Nav() {
+  /* Tabs come from the store so they can be added, renamed, reordered and
+     hidden in /fullyeditmode. useNav falls back to the shipped list, so a
+     failed fetch degrades to the normal header rather than an empty bar. */
+  const items = useNav();
+  const TABS: GlideTab[] = items.map((n) => ({ label: n.label, to: n.href }));
+
   // Real refraction on the whole bar (not just the pill): the bar's backdrop is
   // bent through a wide-capsule lens map. Same in light mode.
   const { ref: barRef, filter: barLens } = useGlassBarLens();
@@ -60,7 +59,7 @@ export function Nav() {
             className="hidden items-center rounded-full px-5 py-2.5 text-[13.5px] font-semibold text-white transition-transform duration-200 hover:scale-[1.04] active:scale-95 sm:inline-flex"
             style={{
               background: "var(--vkt-red)",
-              boxShadow: "0 4px 20px rgba(176,30,36,0.35)",
+              boxShadow: "0 1px 2px rgba(0,0,0,0.18)",
             }}
           >
             Talk to us

@@ -14,16 +14,26 @@ import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ProductsRouteImport } from './routes/products'
+import { Route as FullyeditmodeRouteImport } from './routes/fullyeditmode'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiSiteIndexRouteImport } from './routes/api/site/index'
+import { Route as ApiSiteSessionRouteImport } from './routes/api/site/session'
+import { Route as ApiSitePagesRouteImport } from './routes/api/site/pages'
+import { Route as ApiSiteNavRouteImport } from './routes/api/site/nav'
+import { Route as ApiSiteContentRouteImport } from './routes/api/site/content'
+import { Route as ApiSiteBuildRouteImport } from './routes/api/site/build'
+import { Route as ApiSiteAdoptRouteImport } from './routes/api/site/adopt'
 import { Route as ApiAdminUploadRouteImport } from './routes/api/admin/upload'
 import { Route as ApiAdminTrashRouteImport } from './routes/api/admin/trash'
 import { Route as ApiAdminSessionRouteImport } from './routes/api/admin/session'
 import { Route as ApiAdminProductsRouteImport } from './routes/api/admin/products'
 import { Route as ApiAdminAutofillRouteImport } from './routes/api/admin/autofill'
+import { Route as ApiSitePagesSlugRouteImport } from './routes/api/site/pages.$slug'
 import { Route as ApiAdminProductsIdRouteImport } from './routes/api/admin/products.$id'
 
 const SupportRoute = SupportRouteImport.update({
@@ -51,6 +61,11 @@ const ProductsRoute = ProductsRouteImport.update({
   path: '/products',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FullyeditmodeRoute = FullyeditmodeRouteImport.update({
+  id: '/fullyeditmode',
+  path: '/fullyeditmode',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -71,9 +86,49 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PSlugRoute = PSlugRouteImport.update({
+  id: '/p/$slug',
+  path: '/p/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSiteIndexRoute = ApiSiteIndexRouteImport.update({
+  id: '/api/site/',
+  path: '/api/site/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSiteSessionRoute = ApiSiteSessionRouteImport.update({
+  id: '/api/site/session',
+  path: '/api/site/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSitePagesRoute = ApiSitePagesRouteImport.update({
+  id: '/api/site/pages',
+  path: '/api/site/pages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSiteNavRoute = ApiSiteNavRouteImport.update({
+  id: '/api/site/nav',
+  path: '/api/site/nav',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSiteContentRoute = ApiSiteContentRouteImport.update({
+  id: '/api/site/content',
+  path: '/api/site/content',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSiteBuildRoute = ApiSiteBuildRouteImport.update({
+  id: '/api/site/build',
+  path: '/api/site/build',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSiteAdoptRoute = ApiSiteAdoptRouteImport.update({
+  id: '/api/site/adopt',
+  path: '/api/site/adopt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAdminUploadRoute = ApiAdminUploadRouteImport.update({
@@ -101,6 +156,11 @@ const ApiAdminAutofillRoute = ApiAdminAutofillRouteImport.update({
   path: '/api/admin/autofill',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSitePagesSlugRoute = ApiSitePagesSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => ApiSitePagesRoute,
+} as any)
 const ApiAdminProductsIdRoute = ApiAdminProductsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -112,36 +172,56 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/contact': typeof ContactRoute
+  '/fullyeditmode': typeof FullyeditmodeRoute
   '/products': typeof ProductsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
   '/api/chat': typeof ApiChatRoute
+  '/p/$slug': typeof PSlugRoute
   '/api/admin/autofill': typeof ApiAdminAutofillRoute
   '/api/admin/products': typeof ApiAdminProductsRouteWithChildren
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/admin/trash': typeof ApiAdminTrashRoute
   '/api/admin/upload': typeof ApiAdminUploadRoute
+  '/api/site/adopt': typeof ApiSiteAdoptRoute
+  '/api/site/build': typeof ApiSiteBuildRoute
+  '/api/site/content': typeof ApiSiteContentRoute
+  '/api/site/nav': typeof ApiSiteNavRoute
+  '/api/site/pages': typeof ApiSitePagesRouteWithChildren
+  '/api/site/session': typeof ApiSiteSessionRoute
+  '/api/site/': typeof ApiSiteIndexRoute
   '/api/admin/products/$id': typeof ApiAdminProductsIdRoute
+  '/api/site/pages/$slug': typeof ApiSitePagesSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/contact': typeof ContactRoute
+  '/fullyeditmode': typeof FullyeditmodeRoute
   '/products': typeof ProductsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
   '/api/chat': typeof ApiChatRoute
+  '/p/$slug': typeof PSlugRoute
   '/api/admin/autofill': typeof ApiAdminAutofillRoute
   '/api/admin/products': typeof ApiAdminProductsRouteWithChildren
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/admin/trash': typeof ApiAdminTrashRoute
   '/api/admin/upload': typeof ApiAdminUploadRoute
+  '/api/site/adopt': typeof ApiSiteAdoptRoute
+  '/api/site/build': typeof ApiSiteBuildRoute
+  '/api/site/content': typeof ApiSiteContentRoute
+  '/api/site/nav': typeof ApiSiteNavRoute
+  '/api/site/pages': typeof ApiSitePagesRouteWithChildren
+  '/api/site/session': typeof ApiSiteSessionRoute
+  '/api/site': typeof ApiSiteIndexRoute
   '/api/admin/products/$id': typeof ApiAdminProductsIdRoute
+  '/api/site/pages/$slug': typeof ApiSitePagesSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -149,18 +229,28 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/contact': typeof ContactRoute
+  '/fullyeditmode': typeof FullyeditmodeRoute
   '/products': typeof ProductsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
   '/api/chat': typeof ApiChatRoute
+  '/p/$slug': typeof PSlugRoute
   '/api/admin/autofill': typeof ApiAdminAutofillRoute
   '/api/admin/products': typeof ApiAdminProductsRouteWithChildren
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/admin/trash': typeof ApiAdminTrashRoute
   '/api/admin/upload': typeof ApiAdminUploadRoute
+  '/api/site/adopt': typeof ApiSiteAdoptRoute
+  '/api/site/build': typeof ApiSiteBuildRoute
+  '/api/site/content': typeof ApiSiteContentRoute
+  '/api/site/nav': typeof ApiSiteNavRoute
+  '/api/site/pages': typeof ApiSitePagesRouteWithChildren
+  '/api/site/session': typeof ApiSiteSessionRoute
+  '/api/site/': typeof ApiSiteIndexRoute
   '/api/admin/products/$id': typeof ApiAdminProductsIdRoute
+  '/api/site/pages/$slug': typeof ApiSitePagesSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -169,54 +259,84 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/contact'
+    | '/fullyeditmode'
     | '/products'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/solutions'
     | '/support'
     | '/api/chat'
+    | '/p/$slug'
     | '/api/admin/autofill'
     | '/api/admin/products'
     | '/api/admin/session'
     | '/api/admin/trash'
     | '/api/admin/upload'
+    | '/api/site/adopt'
+    | '/api/site/build'
+    | '/api/site/content'
+    | '/api/site/nav'
+    | '/api/site/pages'
+    | '/api/site/session'
+    | '/api/site/'
     | '/api/admin/products/$id'
+    | '/api/site/pages/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/admin'
     | '/contact'
+    | '/fullyeditmode'
     | '/products'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/solutions'
     | '/support'
     | '/api/chat'
+    | '/p/$slug'
     | '/api/admin/autofill'
     | '/api/admin/products'
     | '/api/admin/session'
     | '/api/admin/trash'
     | '/api/admin/upload'
+    | '/api/site/adopt'
+    | '/api/site/build'
+    | '/api/site/content'
+    | '/api/site/nav'
+    | '/api/site/pages'
+    | '/api/site/session'
+    | '/api/site'
     | '/api/admin/products/$id'
+    | '/api/site/pages/$slug'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/admin'
     | '/contact'
+    | '/fullyeditmode'
     | '/products'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/solutions'
     | '/support'
     | '/api/chat'
+    | '/p/$slug'
     | '/api/admin/autofill'
     | '/api/admin/products'
     | '/api/admin/session'
     | '/api/admin/trash'
     | '/api/admin/upload'
+    | '/api/site/adopt'
+    | '/api/site/build'
+    | '/api/site/content'
+    | '/api/site/nav'
+    | '/api/site/pages'
+    | '/api/site/session'
+    | '/api/site/'
     | '/api/admin/products/$id'
+    | '/api/site/pages/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -224,17 +344,26 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
   ContactRoute: typeof ContactRoute
+  FullyeditmodeRoute: typeof FullyeditmodeRoute
   ProductsRoute: typeof ProductsRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SolutionsRoute: typeof SolutionsRoute
   SupportRoute: typeof SupportRoute
   ApiChatRoute: typeof ApiChatRoute
+  PSlugRoute: typeof PSlugRoute
   ApiAdminAutofillRoute: typeof ApiAdminAutofillRoute
   ApiAdminProductsRoute: typeof ApiAdminProductsRouteWithChildren
   ApiAdminSessionRoute: typeof ApiAdminSessionRoute
   ApiAdminTrashRoute: typeof ApiAdminTrashRoute
   ApiAdminUploadRoute: typeof ApiAdminUploadRoute
+  ApiSiteAdoptRoute: typeof ApiSiteAdoptRoute
+  ApiSiteBuildRoute: typeof ApiSiteBuildRoute
+  ApiSiteContentRoute: typeof ApiSiteContentRoute
+  ApiSiteNavRoute: typeof ApiSiteNavRoute
+  ApiSitePagesRoute: typeof ApiSitePagesRouteWithChildren
+  ApiSiteSessionRoute: typeof ApiSiteSessionRoute
+  ApiSiteIndexRoute: typeof ApiSiteIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -274,6 +403,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fullyeditmode': {
+      id: '/fullyeditmode'
+      path: '/fullyeditmode'
+      fullPath: '/fullyeditmode'
+      preLoaderRoute: typeof FullyeditmodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -302,11 +438,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/p/$slug': {
+      id: '/p/$slug'
+      path: '/p/$slug'
+      fullPath: '/p/$slug'
+      preLoaderRoute: typeof PSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/chat': {
       id: '/api/chat'
       path: '/api/chat'
       fullPath: '/api/chat'
       preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/site/': {
+      id: '/api/site/'
+      path: '/api/site'
+      fullPath: '/api/site/'
+      preLoaderRoute: typeof ApiSiteIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/site/session': {
+      id: '/api/site/session'
+      path: '/api/site/session'
+      fullPath: '/api/site/session'
+      preLoaderRoute: typeof ApiSiteSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/site/pages': {
+      id: '/api/site/pages'
+      path: '/api/site/pages'
+      fullPath: '/api/site/pages'
+      preLoaderRoute: typeof ApiSitePagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/site/nav': {
+      id: '/api/site/nav'
+      path: '/api/site/nav'
+      fullPath: '/api/site/nav'
+      preLoaderRoute: typeof ApiSiteNavRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/site/content': {
+      id: '/api/site/content'
+      path: '/api/site/content'
+      fullPath: '/api/site/content'
+      preLoaderRoute: typeof ApiSiteContentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/site/build': {
+      id: '/api/site/build'
+      path: '/api/site/build'
+      fullPath: '/api/site/build'
+      preLoaderRoute: typeof ApiSiteBuildRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/site/adopt': {
+      id: '/api/site/adopt'
+      path: '/api/site/adopt'
+      fullPath: '/api/site/adopt'
+      preLoaderRoute: typeof ApiSiteAdoptRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/admin/upload': {
@@ -344,6 +536,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminAutofillRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/site/pages/$slug': {
+      id: '/api/site/pages/$slug'
+      path: '/$slug'
+      fullPath: '/api/site/pages/$slug'
+      preLoaderRoute: typeof ApiSitePagesSlugRouteImport
+      parentRoute: typeof ApiSitePagesRoute
+    }
     '/api/admin/products/$id': {
       id: '/api/admin/products/$id'
       path: '/$id'
@@ -365,22 +564,43 @@ const ApiAdminProductsRouteChildren: ApiAdminProductsRouteChildren = {
 const ApiAdminProductsRouteWithChildren =
   ApiAdminProductsRoute._addFileChildren(ApiAdminProductsRouteChildren)
 
+interface ApiSitePagesRouteChildren {
+  ApiSitePagesSlugRoute: typeof ApiSitePagesSlugRoute
+}
+
+const ApiSitePagesRouteChildren: ApiSitePagesRouteChildren = {
+  ApiSitePagesSlugRoute: ApiSitePagesSlugRoute,
+}
+
+const ApiSitePagesRouteWithChildren = ApiSitePagesRoute._addFileChildren(
+  ApiSitePagesRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
   ContactRoute: ContactRoute,
+  FullyeditmodeRoute: FullyeditmodeRoute,
   ProductsRoute: ProductsRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SolutionsRoute: SolutionsRoute,
   SupportRoute: SupportRoute,
   ApiChatRoute: ApiChatRoute,
+  PSlugRoute: PSlugRoute,
   ApiAdminAutofillRoute: ApiAdminAutofillRoute,
   ApiAdminProductsRoute: ApiAdminProductsRouteWithChildren,
   ApiAdminSessionRoute: ApiAdminSessionRoute,
   ApiAdminTrashRoute: ApiAdminTrashRoute,
   ApiAdminUploadRoute: ApiAdminUploadRoute,
+  ApiSiteAdoptRoute: ApiSiteAdoptRoute,
+  ApiSiteBuildRoute: ApiSiteBuildRoute,
+  ApiSiteContentRoute: ApiSiteContentRoute,
+  ApiSiteNavRoute: ApiSiteNavRoute,
+  ApiSitePagesRoute: ApiSitePagesRouteWithChildren,
+  ApiSiteSessionRoute: ApiSiteSessionRoute,
+  ApiSiteIndexRoute: ApiSiteIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

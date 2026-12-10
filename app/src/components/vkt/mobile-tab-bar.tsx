@@ -105,9 +105,7 @@ export function MobileTabBar() {
           renderTab={(t) => (
             <>
               {t.icon}
-              <span className="max-w-full truncate text-[9.5px] font-semibold">
-                {t.label}
-              </span>
+              <span className="max-w-full truncate text-[9.5px] font-semibold">{t.label}</span>
             </>
           )}
         />

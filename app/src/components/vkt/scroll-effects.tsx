@@ -1,12 +1,7 @@
 /* Scroll effects: GSAP-driven reveals, parallax layers, the pinned
  * scrollytelling section, count-up stats and the scroll progress meter.
  * Everything degrades to static under prefers-reduced-motion. */
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type GsapModules = {
   gsap: typeof import("gsap").gsap;
@@ -14,8 +9,7 @@ type GsapModules = {
 };
 
 async function loadGsap(): Promise<GsapModules | null> {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-    return null;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
   const [{ gsap }, { ScrollTrigger }] = await Promise.all([
     import("gsap"),
     import("gsap/ScrollTrigger"),
@@ -237,9 +231,7 @@ export function SignalMeter() {
           className="h-full w-full origin-left"
           style={{
             transform: "scaleX(0)",
-            background:
-              "linear-gradient(90deg, var(--vkt-red), var(--vkt-red-hot))",
-            boxShadow: "0 0 12px rgba(224,58,65,0.6)",
+            background: "var(--vkt-red)",
             willChange: "transform",
           }}
         />
@@ -254,7 +246,6 @@ export function SignalMeter() {
           className="inline-block h-1.5 w-1.5 rounded-full"
           style={{
             background: "var(--vkt-red-hot)",
-            boxShadow: "0 0 8px var(--vkt-red-hot)",
           }}
         />
         SIGNAL <span ref={pctRef}>0</span>%
@@ -377,7 +368,10 @@ export function ScrollyChannels({ channels }: { channels: Channel[] }) {
               loading="lazy"
             />
             <div>
-              <p className="font-mono text-xs tracking-[0.3em]" style={{ color: "var(--vkt-red-hot)" }}>
+              <p
+                className="font-mono text-xs tracking-[0.3em]"
+                style={{ color: "var(--vkt-eyebrow)" }}
+              >
                 {c.code}
               </p>
               <h3 className="mt-2 text-2xl font-semibold">{c.title}</h3>
@@ -420,8 +414,7 @@ export function ScrollyChannels({ channels }: { channels: Channel[] }) {
                     : i < active
                       ? "translateY(-26px) scale(0.94)"
                       : "translateY(26px) scale(0.94)",
-                transition:
-                  "opacity 0.55s ease, transform 0.75s cubic-bezier(0.22,1,0.36,1)",
+                transition: "opacity 0.55s ease, transform 0.75s cubic-bezier(0.22,1,0.36,1)",
               }}
               loading={i === 0 ? "eager" : "lazy"}
             />
@@ -438,8 +431,7 @@ export function ScrollyChannels({ channels }: { channels: Channel[] }) {
                 className="inline-block h-1 rounded-full transition-all duration-500"
                 style={{
                   width: i === active ? 26 : 10,
-                  background:
-                    i === active ? "var(--vkt-red-hot)" : "var(--vkt-line)",
+                  background: i === active ? "var(--vkt-red-hot)" : "var(--vkt-line)",
                 }}
               />
             ))}
@@ -450,11 +442,7 @@ export function ScrollyChannels({ channels }: { channels: Channel[] }) {
       {/* scrolling captions */}
       <div className="flex flex-col">
         {channels.map((c, i) => (
-          <div
-            key={c.code}
-            data-step
-            className="flex min-h-[88svh] items-center py-16"
-          >
+          <div key={c.code} data-step className="flex min-h-[88svh] items-center py-16">
             <div
               className="max-w-md transition-all duration-500"
               style={{
@@ -464,13 +452,11 @@ export function ScrollyChannels({ channels }: { channels: Channel[] }) {
             >
               <p
                 className="font-mono text-xs tracking-[0.3em]"
-                style={{ color: "var(--vkt-red-hot)" }}
+                style={{ color: "var(--vkt-eyebrow)" }}
               >
                 {c.code}
               </p>
-              <h3 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">
-                {c.title}
-              </h3>
+              <h3 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">{c.title}</h3>
               <p
                 className="mt-4 text-[15.5px] leading-relaxed"
                 style={{ color: "var(--vkt-text-muted)" }}
@@ -484,5 +470,3 @@ export function ScrollyChannels({ channels }: { channels: Channel[] }) {
     </div>
   );
 }
-
-

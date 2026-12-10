@@ -199,6 +199,194 @@ In priority order based on how recently and directly the user raised each:
 - **~20 products from smaller brands** (Aspera, Access, Airmob, Skyfone, Kenwee, I-Comm) may not have any published online datasheet at all — these will likely need to stay on a clearly-labeled compiled reference sheet, which is an acceptable outcome per the user's own standard (the disclaimer exists precisely for this), not a failure to fix.
 - **Accessories/consumables** (cables, connectors, chargers, batteries, spares, generic antennas) are not single well-documented SKUs in the same way radios are — real datasheets may not meaningfully exist for these either; a compiled, honest, VKT-authored spec sheet is the reasonable end state for this group, not a gap to keep chasing.
 
+
+## Session update (2026-08-12) — home hero film + the editable-site request
+
+### Done and verified: scroll-scrubbed hero film (16:9 dark only)
+
+The home hero now scrubs a video instead of crossfading three stills, but ONLY for
+the landscape dark presentation. Everything else still gets the stills.
+
+- Asset: `app/public/assets/hero/film-wide-dark.mp4` — 1920x1080, 10.04s, 241
+  frames, 3.2 MB. Built from two 5s Kling segments sharing a middle keyframe
+  (wide hero -> tight macro -> three-radio group), joined by
+  `scratchpad/hero/build_film.py`.
+- Component: `app/src/components/vkt/hero-film.tsx`. CSS gate: `.hero-film-video`
+  in `styles.css`, one media query `(min-width: 1024px)` combined with
+  `.theme-dark`. **Widen that one query when the other cuts land.** The gate is
+  deliberately WIDTH, not aspect ratio: an earlier `min-aspect-ratio: 3/2` gate
+  made the film vanish back to the stills on any merely tall-ish window, which
+  reads exactly like the old site returning.
+- `RUNWAY_VH = 540`. That number is solved, not tuned by feel: it puts the end of
+  the film at ~40% of total page scroll, where the user wanted the handover. The
+  arithmetic is `R = (f*(Hrest - V) + V) / (1 - f)` for target fraction f, with
+  Hrest the fixed pixel height of everything after the hero (~5354px) and V the
+  viewport height. Re-solve it if the page below the hero grows. Because Hrest is
+  in pixels and the runway is in vh, the percentage drifts on unusual window
+  heights - it is a target, not a guarantee.
+- The hero copy and the stills fall back everywhere the film is not active, so
+  nothing regresses on mobile or in light theme; they just do not get the film.
+
+### Tried and reverted: sections floating over the pinned film
+
+The user asked for the trust band and the WHAT WE DO cards to ride over the film
+rather than follow it. It was built (a `children` overlay slot on `HeroFilm`,
+absolutely positioned inside the track and bottom-anchored so the film ran out as
+the last card cleared) and then pulled back out, because it looked wrong: the
+hero keeps its own stage copy in the lower-left of the frame, which is precisely
+where the incoming sections arrive, so the two overlapped; the trust band also
+rode up under the nav. Fading the hero copy out ahead of them was not enough.
+Reviving it needs the hero copy to HARD-clear on its last stage and the trust
+band to start below the nav safe area. The inert `children` slot is still in the
+component with a comment, so the collision does not have to be rediscovered.
+
+
+Two traps worth remembering, both already fixed, both will recur on the other cuts:
+
+1. **Encode must pin a time base.** Letting PyAV infer timestamps produced a file
+   whose container duration read as a single frame; the browser believes that and
+   refuses to seek anywhere. Set `stream.time_base` and number `frame.pts`
+   yourself. Also keep the GOP very short (`g=6`) — a seek can only land on a
+   keyframe, and a default GOP makes scrubbing feel like mud.
+2. **Never assign `currentTime` every scroll frame.** An assignment made while the
+   element is already seeking is silently dropped, so the film freezes partway.
+   Keep the wanted time in a variable and hand it over only when `!video.seeking`,
+   re-pumping from the `seeked` event.
+
+Known limitation, not yet addressed: after a fast scroll the film takes roughly a
+second to settle on the target frame. It tracks correctly, it just catches up.
+
+Still to cut: light-mode 16:9, and the tall/portrait versions for phones. The
+photographic source frames for light mode do not exist yet.
+
+### Requested, NOT started: fully editable site
+
+The user wants to stop asking Claude for content and layout changes. Their words:
+add or remove header tabs, reorder them, drop sections/cards/buttons anywhere,
+redesign a page completely, add and delete whole pages. They proposed a second
+login behind a `/fullyeditmode` route, separate from `/admin`.
+
+**Do not treat this as an extension of the current admin.** The existing admin
+(`app/src/routes/admin.tsx`, 1114 lines) edits PRODUCTS, and it already has
+working create, update, DELETE, PATCH, image upload, AI autofill and Trash. Pages,
+by contrast, are hand-written React components with the glass design language
+baked in. Making them browser-editable means:
+
+1. A stored page schema (ordered list of typed blocks with props) as the source of
+   truth, living alongside the existing product patch-doc store in
+   `app/src/lib/admin/store.server.ts`.
+2. A block renderer mapping block type -> existing vkt component, so the design
+   language stays enforced and the editor cannot produce off-brand output.
+3. A catch-all route that renders a stored page by slug, so pages can be created
+   and deleted without touching the filesystem.
+4. Navigation as data rather than JSX, so header tabs become CRUD rows.
+5. Only then the editing UI: tabbed admin, drag to reorder, inline prop editing.
+
+Steps 1-4 are the real work; step 5 is comparatively easy once they exist. Doing
+step 5 first against hand-written components is the trap to avoid.
+
+Also outstanding from the same request, smaller and independent of the above:
+reorganise `/admin` into tabs, and do a real responsiveness pass on it across
+phone/tablet/laptop widths. The admin has never been checked below `lg`.
+
+### Admin login (the user asked)
+
+Route `/admin`. Password is `ADMIN_PASSWORD` in gitignored `app/.env.local`.
+`ADMIN_DEV_NO_AUTH=true` is also set there, so the local dev server currently
+skips the login entirely; that bypass is dead-code-eliminated in production
+builds (`app/src/lib/admin/auth.server.ts`), so it cannot leak to Hostinger.
+
+
+## Editable site: /admin and /fullyeditmode (2026-08-12)
+
+Two separate logins, deliberately. `/admin` edits PRODUCTS, `/fullyeditmode`
+edits the SITE. Different env vars (`ADMIN_PASSWORD` / `EDITOR_PASSWORD`),
+different cookies (`vkt_admin` / `vkt_editor`), so holding one grants nothing on
+the other. Both have a dev bypass (`ADMIN_DEV_NO_AUTH` / `EDITOR_DEV_NO_AUTH`)
+that is dead-code-eliminated in production builds.
+
+### /admin
+
+CRUD verified end to end against the running server: POST creates AND updates
+(upsert), PATCH is ONLY reset/restore/purge, DELETE soft-deletes to Trash.
+Do not "fix" PATCH to take field updates - that is not a bug.
+
+Three tabs: Products / Trash / Coverage. Filters: search, category,
+subcategory (narrowed to the chosen category), and a "what's missing" filter
+(no brochure / no 3D / AI-compiled). List groups into ~25 headed sections with
+counts. Coverage tab computes its numbers live from the merged catalog so they
+cannot drift. Verified at 390px with no horizontal overflow.
+
+### /fullyeditmode
+
+Three tabs:
+
+  * **Pages** - create/delete pages built from a CLOSED set of typed blocks
+    (hero, heading, richText, cardGrid, statStrip, cta, productGrid, spacer).
+    Stored in `app/data/site.json`, rendered by
+    `components/vkt/block-renderer.tsx` using the site's own components, so the
+    editor cannot produce off-brand markup or colour and a design change
+    updates every stored page at once. Stored content is NEVER HTML.
+  * **Text on existing pages** - the home/about/etc pages are bespoke React and
+    STAY that way; converting them to blocks would destroy the scroll film and
+    the scrollytelling. Instead every editable string is declared in
+    `lib/site/content-registry.ts`, components read it via `useContent(key)`,
+    and overrides are stored per key. Clearing a field DELETES the override so
+    the shipped wording returns - that is why the registry fallback is both the
+    placeholder and the reset value. Overrides ride along on `/api/site`, which
+    the header already fetches, so there is no extra request.
+  * **Header** - nav as data. `PUT /api/site/nav` replaces the whole ordered
+    list so reorder/rename/add/remove is one atomic write. `useNav()` falls back
+    to `DEFAULT_NAV`, so a failed fetch degrades to the shipped header rather
+    than an empty bar.
+
+Stored pages live at `/p/<slug>`, NOT at the site root. A root catch-all would
+share a namespace with every real and future route, so a stored page could
+shadow `/products`. `RESERVED_SLUGS` is the second line of defence. The route
+loader reads the store directly through a server fn rather than fetching its own
+API - a relative fetch has no base URL during SSR.
+
+### Block-level editing of the EXISTING pages
+
+The bespoke sections are exposed as block types (`heroFilm`, `channels`,
+`trustBand`) that render the REAL components, not approximations. So a page can
+contain the actual scroll film and still be reordered.
+
+"Make home page editable" (`POST /api/site/adopt {slug:"home"}`) writes
+`homePageTemplate()` into the store. The template reproduces exactly what the
+page already renders, so adopting changes nothing visually. `routes/index.tsx`
+prefers the stored page and falls back to `HandBuiltHome` when there is none, so
+DELETING the stored page reverts to the hand-built layout. Verified both ways.
+
+Only `home` has a template. about / solutions / support need theirs mapped the
+same way - mechanical, not automatic.
+
+The hero block exposes four video slots (one per shape x theme; blank = keep the
+shipped cut) and a drag pad that sets the copy position as percentages. With no
+position set it keeps the original flex layout, so untouched pages are
+pixel-identical.
+
+### AI page building
+
+`POST /api/site/build {brief}` -> Gemini returns block JSON, `build.server.ts`
+re-types and clamps EVERY field, unknown block types are dropped, hrefs are
+restricted to same-origin or https. The model never emits markup, CSS or colour,
+so the worst case is an arrangement you disagree with. Results always come back
+`published: false` and unsaved - describing a page and publishing one are
+deliberately different actions.
+
+### Still outstanding
+
+  * Gemini autofill: plumbing exists per-product; the ask is a full auto-fill
+    from just a product name plus a bulk "fill everything missing" run with a
+    review step. Needs the real `GEMINI_API_KEY`.
+  * 57 products have no brochure. Named models may have findable datasheets;
+    ~26 are generic component types (antennas, filters, accessories) with no
+    manufacturer datasheet in existence - rule 7 forbids inventing one.
+  * 3D: 35/140 overall, but only walkie-talkies matter -> 35/68 handhelds, 33
+    missing. Must be multi-image from verified real photos.
+  * Only ONE product bundles multiple radios: `kenwood-nx-32-series`.
+
 ## 9. Tests run
 
 - `tsc --noEmit` (via `node app/node_modules/typescript/bin/tsc --noEmit`) — run and passed clean after every code change in this session (category widening, Trash, admin autofill, badges, in-page PDF preview, image/3D data changes).

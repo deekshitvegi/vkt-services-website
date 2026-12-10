@@ -36,12 +36,11 @@ export function SmoothScroll() {
     let cleanup: (() => void) | undefined;
 
     void (async () => {
-      const [{ default: Lenis }, { gsap }, { ScrollTrigger }] =
-        await Promise.all([
-          import("lenis"),
-          import("gsap"),
-          import("gsap/ScrollTrigger"),
-        ]);
+      const [{ default: Lenis }, { gsap }, { ScrollTrigger }] = await Promise.all([
+        import("lenis"),
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
       if (destroyed) return;
 
       gsap.registerPlugin(ScrollTrigger);
@@ -53,8 +52,7 @@ export function SmoothScroll() {
         // Let nested scrollers own their wheel: the page Lenis ignores anything
         // inside a [data-lenis-prevent] (native scroll) or [data-vkt-scroll]
         // (its own scoped Lenis, e.g. SmoothScrollBox in the product modal).
-        prevent: (node: HTMLElement) =>
-          !!node.closest("[data-lenis-prevent],[data-vkt-scroll]"),
+        prevent: (node: HTMLElement) => !!node.closest("[data-lenis-prevent],[data-vkt-scroll]"),
       });
 
       lenis.on("scroll", ScrollTrigger.update);
@@ -145,4 +143,3 @@ export function SmoothScrollBox({
     </div>
   );
 }
-

@@ -10,9 +10,7 @@ const framePath = (theme: "dark" | "light", i: number) =>
 
 function currentTheme(): "dark" | "light" {
   if (typeof document === "undefined") return "dark";
-  return document.documentElement.classList.contains("theme-light")
-    ? "light"
-    : "dark";
+  return document.documentElement.classList.contains("theme-light") ? "light" : "dark";
 }
 
 type Caption = {
@@ -68,9 +66,7 @@ export function ScrollFilm() {
   }, []);
 
   useEffect(() => {
-    const isReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReduced(isReduced);
     if (isReduced) return;
 
@@ -81,9 +77,7 @@ export function ScrollFilm() {
     if (!ctx) return;
 
     let disposed = false;
-    const images: Array<HTMLImageElement | null> = new Array(FRAME_COUNT).fill(
-      null,
-    );
+    const images: Array<HTMLImageElement | null> = new Array(FRAME_COUNT).fill(null);
     let loaded = 0;
     let currentFrame = -1;
     let raf = 0;
@@ -168,7 +162,7 @@ export function ScrollFilm() {
             <div key={c.kicker} className="glass p-6">
               <p
                 className="font-mono text-[11px] tracking-[0.3em]"
-                style={{ color: "var(--vkt-red-hot)" }}
+                style={{ color: "var(--vkt-eyebrow)" }}
               >
                 {c.kicker}
               </p>
@@ -197,9 +191,7 @@ export function ScrollFilm() {
           aria-label="Cinematic film of a radio tower, scrubbed by scrolling"
           role="img"
         />
-        {!ready && (
-          <div className="shimmer absolute inset-0" aria-hidden="true" />
-        )}
+        {!ready && <div className="shimmer absolute inset-0" aria-hidden="true" />}
 
         {/* theme-aware edge fades so the pinned film blends into the page */}
         <div
@@ -240,13 +232,11 @@ export function ScrollFilm() {
               <div className="glass glass-strong max-w-sm p-7">
                 <p
                   className="font-mono text-[11px] tracking-[0.3em]"
-                  style={{ color: "var(--vkt-red-hot)" }}
+                  style={{ color: "var(--vkt-eyebrow)" }}
                 >
                   {c.kicker}
                 </p>
-                <h3 className="mt-2 text-2xl font-semibold tracking-tight">
-                  {c.title}
-                </h3>
+                <h3 className="mt-2 text-2xl font-semibold tracking-tight">{c.title}</h3>
                 <p
                   className="mt-3 text-[14.5px] leading-relaxed"
                   style={{ color: "var(--vkt-text-muted)" }}
@@ -267,8 +257,7 @@ export function ScrollFilm() {
           <div
             className="h-full origin-left rounded-full"
             style={{
-              background:
-                "linear-gradient(90deg, var(--vkt-red), var(--vkt-red-hot))",
+              background: "var(--vkt-red)",
               transform: `scaleX(${progress})`,
               willChange: "transform",
             }}
@@ -278,9 +267,3 @@ export function ScrollFilm() {
     </div>
   );
 }
-
-
-
-
-
-

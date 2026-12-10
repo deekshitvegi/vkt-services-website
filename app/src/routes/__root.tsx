@@ -97,6 +97,14 @@ function buildHead(meta: AppMeta) {
     links: [
       { rel: "preconnect", href: "https://rsms.me/" },
       { rel: "stylesheet", href: "https://rsms.me/inter/inter.css" },
+      // Playfair Display: the home hero wordmark only. Inter remains the UI
+      // face everywhere else — this is one display cut, loaded for one word.
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" as const },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap",
+      },
       { rel: "stylesheet", href: appCss },
       ...(favicon ? [{ rel: "icon", href: favicon }] : []),
     ],
@@ -223,7 +231,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-
-
-
-

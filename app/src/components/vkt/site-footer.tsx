@@ -40,9 +40,7 @@ export function SiteFooter() {
             className="h-[30px] w-[30px] object-contain"
           />
           <div>
-            <p className="text-sm font-semibold tracking-[0.14em] uppercase">
-              VKT Services
-            </p>
+            <p className="text-sm font-semibold tracking-[0.14em] uppercase">VKT Services</p>
             <p className="text-[12px]" style={{ color: "var(--vkt-text-faint)" }}>
               Professional communication &amp; security solutions since 2008
             </p>
@@ -52,8 +50,7 @@ export function SiteFooter() {
           className="max-w-xs text-[12px] leading-relaxed"
           style={{ color: "var(--vkt-text-faint)" }}
         >
-          4-14-59, Samrat Colony, West Marredpally, Secunderabad, Telangana
-          500026, India
+          4-14-59, Samrat Colony, West Marredpally, Secunderabad, Telangana 500026, India
         </p>
         <p className="text-[12px]" style={{ color: "var(--vkt-text-faint)" }}>
           © {new Date().getFullYear()} VKT Services. All rights reserved.
