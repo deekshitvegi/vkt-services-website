@@ -1,20 +1,12 @@
 /* VKT interactive chrome: theme toggle, cursor glow, magnetic buttons,
  * 3D tilt glass cards. All SSR-safe (browser APIs only inside effects). */
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 /* ---------------- Theme toggle ---------------- */
 
 function getTheme(): "dark" | "light" {
   if (typeof document === "undefined") return "dark";
-  return document.documentElement.classList.contains("theme-light")
-    ? "light"
-    : "dark";
+  return document.documentElement.classList.contains("theme-light") ? "light" : "dark";
 }
 
 export function ThemeToggle() {
@@ -79,47 +71,6 @@ export function ThemeToggle() {
       </span>
     </button>
   );
-}
-
-/* ---------------- Cursor glow ---------------- */
-
-export function CursorGlow() {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (window.matchMedia("(pointer: coarse)").matches) return; // touch devices
-
-    const el = ref.current;
-    if (!el) return;
-
-    let x = -400;
-    let y = -400;
-    let cx = x;
-    let cy = y;
-    let raf = 0;
-
-    const onMove = (e: PointerEvent) => {
-      x = e.clientX;
-      y = e.clientY;
-    };
-
-    const loop = () => {
-      cx += (x - cx) * 0.12;
-      cy += (y - cy) * 0.12;
-      el.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-      raf = requestAnimationFrame(loop);
-    };
-
-    window.addEventListener("pointermove", onMove, { passive: true });
-    raf = requestAnimationFrame(loop);
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-
-  return <div ref={ref} className="cursor-glow hidden md:block" aria-hidden="true" />;
 }
 
 /* ---------------- Magnetic button ---------------- */
@@ -266,4 +217,3 @@ export function TiltCard({
     </div>
   );
 }
-

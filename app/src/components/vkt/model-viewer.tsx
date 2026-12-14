@@ -33,9 +33,16 @@ export function ModelViewer({
     return (
       <div className="flex h-full w-full items-center justify-center">
         {poster ? (
-          <img src={poster} alt={alt ?? ""} className="max-h-[82%] max-w-[82%] object-contain opacity-90" />
+          <img
+            src={poster}
+            alt={alt ?? ""}
+            className="max-h-[82%] max-w-[82%] object-contain opacity-90"
+          />
         ) : null}
-        <span className="absolute bottom-3 font-mono text-[10px] tracking-[0.25em]" style={{ color: "#9b9ba3" }}>
+        <span
+          className="absolute bottom-3 font-mono text-[10px] tracking-[0.25em]"
+          style={{ color: "#9b9ba3" }}
+        >
           LOADING 3D…
         </span>
       </div>

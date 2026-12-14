@@ -3,7 +3,8 @@
  * content diffusion, refractive rim, top sheen) with a regular tab indicator:
  * the active tab simply tints red. Rendered once at the root (__root.tsx) so
  * it persists across navigations. */
-import { Link } from "@tanstack/react-router";
+import { GlidingTabs, type GlideTab } from "./gliding-tabs";
+import { useGlassBarLens } from "./liquid-lens";
 
 const stroke = {
   fill: "none",
@@ -13,10 +14,11 @@ const stroke = {
   strokeLinejoin: "round",
 } as const;
 
-const TABS = [
+const TABS: GlideTab[] = [
   {
     label: "Home",
     to: "/",
+    exact: true, // "/" must not match every route
     icon: (
       <svg viewBox="0 0 24 24" {...stroke} className="h-[21px] w-[21px]">
         <path d="M4 11l8-7 8 7" />
@@ -76,35 +78,37 @@ const TABS = [
       </svg>
     ),
   },
-] as const;
+];
 
 export function MobileTabBar() {
+  const { ref: barRef, filter: barLens } = useGlassBarLens();
   return (
     <nav
       aria-label="Primary"
       className="fixed inset-x-0 z-50 flex justify-center px-4 lg:hidden"
       style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)" }}
     >
-      <div className="glass-ios relative flex w-full max-w-md items-stretch justify-around px-2 py-1.5">
-        {TABS.map((t) => (
-          <Link
-            key={t.label}
-            to={t.to}
-            activeOptions={{ exact: t.to === "/" }}
-            className="relative z-10 flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-[16px] px-0.5 py-1.5 transition-[color,transform] duration-300 active:scale-90"
-            style={{ color: "var(--vkt-text-faint)" }}
-            activeProps={{
-              className:
-                "tab-active-lens relative z-10 flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-[16px] px-0.5 py-1.5 transition-[color,transform] duration-300 active:scale-90",
-              style: { color: "var(--vkt-red-hot)" },
-            }}
-          >
-            {t.icon}
-            <span className="max-w-full truncate text-[9.5px] font-semibold">
-              {t.label}
-            </span>
-          </Link>
-        ))}
+      {/* The pill is a single gliding element (GlidingTabs) rather than a tint
+          on the active tab — it animates between tabs and can be dragged.
+          It is a full pill so it stays concentric inside the pill-shaped bar
+          (outer radius - 6px inset = inner radius). The bar's backdrop is
+          refracted through the same lens (useGlassBarLens). */}
+      <div ref={barRef} className="glass-ios w-full max-w-md px-2 py-1.5">
+        {barLens}
+        <GlidingTabs
+          tabs={TABS}
+          className="flex items-stretch justify-around"
+          tabClassName="flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full px-0.5 py-1.5 transition-[color] duration-300 active:scale-90"
+          indicatorClassName="tab-active-lens rounded-full"
+          activeColor="var(--vkt-red-hot)"
+          idleColor="var(--vkt-text-faint)"
+          renderTab={(t) => (
+            <>
+              {t.icon}
+              <span className="max-w-full truncate text-[9.5px] font-semibold">{t.label}</span>
+            </>
+          )}
+        />
       </div>
     </nav>
   );

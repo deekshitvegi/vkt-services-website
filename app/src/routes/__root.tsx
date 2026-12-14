@@ -14,6 +14,7 @@ import { NotFound } from "@higgsfield/quanta/not-found";
 import appCss from "../styles.css?url";
 import { MobileTabBar } from "../components/vkt/mobile-tab-bar";
 import { ChatWidget } from "../components/vkt/chat-widget";
+import { Nav } from "../components/vkt/nav";
 import { reportHiggsfieldError } from "../lib/higgsfield-error-reporting";
 // Page metadata (browser <title>/favicon + social og: tags) committed into the
 // repo by the marketplace meta API and read at BUILD time — no runtime fetch.
@@ -96,6 +97,14 @@ function buildHead(meta: AppMeta) {
     links: [
       { rel: "preconnect", href: "https://rsms.me/" },
       { rel: "stylesheet", href: "https://rsms.me/inter/inter.css" },
+      // Playfair Display: the home hero wordmark only. Inter remains the UI
+      // face everywhere else — this is one display cut, loaded for one word.
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" as const },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap",
+      },
       { rel: "stylesheet", href: appCss },
       ...(favicon ? [{ rel: "icon", href: favicon }] : []),
     ],
@@ -207,6 +216,10 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      {/* Top nav lives at the ROOT for the same reason MobileTabBar does: if it
+          re-mounts per route, the gliding pill is a brand-new element every
+          navigation and can only snap into place — it can never glide. */}
+      <Nav />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       {/* Phone tab bar lives at the ROOT (not inside per-route <Nav>) so it
@@ -218,7 +231,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-
-
-
-

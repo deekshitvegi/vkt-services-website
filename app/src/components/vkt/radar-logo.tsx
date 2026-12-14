@@ -141,4 +141,3 @@ export function RadarLogo({ size = 300 }: { size?: number }) {
     </div>
   );
 }
-

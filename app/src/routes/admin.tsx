@@ -3,14 +3,8 @@
  * management. Everything runs client-side against /api/admin/* (cookie
  * session); the page itself carries no secrets and is noindexed. */
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Nav } from "../components/vkt/nav";
-import {
-  categoriesForList,
-  type Category,
-  type Product,
-  type SpecGroup,
-} from "../data/products";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { categoriesForList, type Category, type Product, type SpecGroup } from "../data/products";
 
 /** A product in Trash (mirrors the server's TrashItem; kept local so the
  *  client never imports the node-only store module). */
@@ -43,10 +37,7 @@ type AiCaps = { text: boolean; images: boolean };
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
-    meta: [
-      { title: "Admin | VKT Services" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
+    meta: [{ title: "Admin | VKT Services" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   component: AdminPage,
 });
@@ -68,10 +59,7 @@ const optionStyle = { background: "var(--vkt-bg-elevated)", color: "var(--vkt-te
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <span
-      className="mb-1 block text-[12px] font-medium"
-      style={{ color: "var(--vkt-text-muted)" }}
-    >
+    <span className="mb-1 block text-[12px] font-medium" style={{ color: "var(--vkt-text-muted)" }}>
       {children}
     </span>
   );
@@ -83,7 +71,7 @@ function Badge({ tone, children }: { tone: "red" | "neutral"; children: React.Re
       className="rounded-full px-2 py-0.5 text-[10.5px] font-semibold whitespace-nowrap"
       style={
         tone === "red"
-          ? { background: "var(--vkt-red-soft)", color: "var(--vkt-red-hot)" }
+          ? { background: "var(--vkt-red-soft)", color: "var(--vkt-eyebrow)" }
           : { border: "1px solid var(--vkt-line)", color: "var(--vkt-text-faint)" }
       }
     >
@@ -126,7 +114,7 @@ function Login({ onAuthed, configured }: { onAuthed: () => void; configured: boo
   return (
     <div className="flex min-h-[70svh] items-center justify-center px-6">
       <form onSubmit={submit} className="glass glass-glow w-full max-w-sm p-8">
-        <p className="font-mono text-xs tracking-[0.3em]" style={{ color: "var(--vkt-red-hot)" }}>
+        <p className="font-mono text-xs tracking-[0.3em]" style={{ color: "var(--vkt-eyebrow)" }}>
           RESTRICTED CHANNEL
         </p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight">Admin sign-in</h1>
@@ -145,7 +133,7 @@ function Login({ onAuthed, configured }: { onAuthed: () => void; configured: boo
               />
             </label>
             {error ? (
-              <p className="mt-3 text-[13px] font-medium" style={{ color: "var(--vkt-red-hot)" }}>
+              <p className="mt-3 text-[13px] font-medium" style={{ color: "var(--vkt-eyebrow)" }}>
                 {error}
               </p>
             ) : null}
@@ -153,16 +141,19 @@ function Login({ onAuthed, configured }: { onAuthed: () => void; configured: boo
               type="submit"
               disabled={busy || password.length === 0}
               className="mt-6 w-full rounded-full px-6 py-3 text-[14.5px] font-semibold text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-50"
-              style={{ background: "var(--vkt-red)", boxShadow: "0 6px 24px rgba(176,30,36,0.4)" }}
+              style={{ background: "var(--vkt-red)", boxShadow: "0 1px 2px rgba(0,0,0,0.18)" }}
             >
               {busy ? "Checking…" : "Sign in"}
             </button>
           </>
         ) : (
-          <p className="mt-5 text-[14px] leading-relaxed" style={{ color: "var(--vkt-text-muted)" }}>
-            Admin is not configured yet. Set the <code>ADMIN_PASSWORD</code>{" "}
-            environment variable (at least 8 characters) — for local use put it
-            in <code>app/.env.local</code> — then restart the server.
+          <p
+            className="mt-5 text-[14px] leading-relaxed"
+            style={{ color: "var(--vkt-text-muted)" }}
+          >
+            Admin is not configured yet. Set the <code>ADMIN_PASSWORD</code> environment variable
+            (at least 8 characters) — for local use put it in <code>app/.env.local</code> — then
+            restart the server.
           </p>
         )}
       </form>
@@ -198,7 +189,7 @@ function SpecsEditor({
               type="button"
               onClick={() => onChange(specs.filter((_, i) => i !== gi))}
               className="shrink-0 rounded-full px-3 py-2 text-[12px] font-semibold"
-              style={{ color: "var(--vkt-red-hot)" }}
+              style={{ color: "var(--vkt-eyebrow)" }}
             >
               Remove
             </button>
@@ -211,7 +202,9 @@ function SpecsEditor({
                   onChange={(e) =>
                     update(gi, {
                       ...g,
-                      items: g.items.map((x, i) => (i === ii ? { ...x, label: e.target.value } : x)),
+                      items: g.items.map((x, i) =>
+                        i === ii ? { ...x, label: e.target.value } : x,
+                      ),
                     })
                   }
                   placeholder="Label"
@@ -223,7 +216,9 @@ function SpecsEditor({
                   onChange={(e) =>
                     update(gi, {
                       ...g,
-                      items: g.items.map((x, i) => (i === ii ? { ...x, value: e.target.value } : x)),
+                      items: g.items.map((x, i) =>
+                        i === ii ? { ...x, value: e.target.value } : x,
+                      ),
                     })
                   }
                   placeholder="Value"
@@ -237,7 +232,14 @@ function SpecsEditor({
                   className="shrink-0 rounded-full p-2"
                   style={{ color: "var(--vkt-text-faint)" }}
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-4 w-4">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    className="h-4 w-4"
+                  >
                     <path d="M18 6L6 18M6 6l12 12" />
                   </svg>
                 </button>
@@ -247,7 +249,7 @@ function SpecsEditor({
               type="button"
               onClick={() => update(gi, { ...g, items: [...g.items, { label: "", value: "" }] })}
               className="rounded-full px-3 py-1.5 text-[12px] font-semibold"
-              style={{ background: "var(--vkt-red-soft)", color: "var(--vkt-red-hot)" }}
+              style={{ background: "var(--vkt-red-soft)", color: "var(--vkt-eyebrow)" }}
             >
               + Add row
             </button>
@@ -282,7 +284,11 @@ const EMPTY: Product = {
 };
 
 function slugify(s: string): string {
-  return s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return s
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 function ProductForm({
@@ -417,7 +423,10 @@ function ProductForm({
       const form = new FormData();
       form.set("kind", kind);
       form.set("file", file);
-      const { url } = await api<{ url: string }>("/api/admin/upload", { method: "POST", body: form });
+      const { url } = await api<{ url: string }>("/api/admin/upload", {
+        method: "POST",
+        body: form,
+      });
       if (kind === "image") set("image", url);
       else set("brochureUrl", url);
     } catch (err) {
@@ -455,7 +464,11 @@ function ProductForm({
         aria-label="Close"
         onClick={onClose}
         className="fixed inset-0 cursor-default"
-        style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
+        style={{
+          background: "rgba(0,0,0,0.55)",
+          backdropFilter: "blur(6px)",
+          WebkitBackdropFilter: "blur(6px)",
+        }}
       />
       <form
         onSubmit={save}
@@ -472,14 +485,24 @@ function ProductForm({
             className="glass flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
             style={{ borderRadius: 999 }}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-[18px] w-[18px]">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              className="h-[18px] w-[18px]"
+            >
               <path d="M18 6L6 18M6 6l12 12" />
             </svg>
           </button>
         </div>
 
         {/* AI auto-fill */}
-        <div className="mt-5 rounded-2xl border p-3" style={{ borderColor: "var(--vkt-line)", background: "var(--vkt-red-soft)" }}>
+        <div
+          className="mt-5 rounded-2xl border p-3"
+          style={{ borderColor: "var(--vkt-line)", background: "var(--vkt-red-soft)" }}
+        >
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
@@ -488,33 +511,56 @@ function ProductForm({
               className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold text-white transition-transform duration-150 active:scale-[0.97] disabled:opacity-50"
               style={{ background: "var(--vkt-red)" }}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-[15px] w-[15px]">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-[15px] w-[15px]"
+              >
                 <path d="M5 3v4M3 5h4M6 17v4M4 19h4M13 3l2.5 6.5L22 12l-6.5 2.5L13 21l-2.5-6.5L4 12l6.5-2.5L13 3z" />
               </svg>
               {ai === "text" ? "Researching…" : "Auto-fill details from web"}
             </button>
             <span className="text-[12px]" style={{ color: "var(--vkt-text-muted)" }}>
-              Drafts the description, classification and specs from public info. Always review before saving.
+              Drafts the description, classification and specs from public info. Always review
+              before saving.
             </span>
           </div>
           {!aiCaps.text ? (
             <p className="mt-2 text-[11.5px]" style={{ color: "var(--vkt-text-faint)" }}>
-              Text auto-fill needs a real <code>GEMINI_API_KEY</code> in <code>app/.env.local</code>.
+              Text auto-fill needs a real <code>GEMINI_API_KEY</code> in <code>app/.env.local</code>
+              .
             </p>
           ) : null}
           {aiNote ? (
-            <p className="mt-2 text-[12px] font-medium" style={{ color: "var(--vkt-red-hot)" }}>{aiNote}</p>
+            <p className="mt-2 text-[12px] font-medium" style={{ color: "var(--vkt-eyebrow)" }}>
+              {aiNote}
+            </p>
           ) : null}
         </div>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className="block">
             <Label>Name</Label>
-            <input value={draft.name} onChange={(e) => set("name", e.target.value)} className={INPUT} style={inputStyle} required />
+            <input
+              value={draft.name}
+              onChange={(e) => set("name", e.target.value)}
+              className={INPUT}
+              style={inputStyle}
+              required
+            />
           </label>
           <label className="block">
             <Label>Brand</Label>
-            <input value={draft.brand} onChange={(e) => set("brand", e.target.value)} className={INPUT} style={inputStyle} />
+            <input
+              value={draft.brand}
+              onChange={(e) => set("brand", e.target.value)}
+              className={INPUT}
+              style={inputStyle}
+            />
           </label>
           <label className="block">
             <Label>Category</Label>
@@ -538,15 +584,31 @@ function ProductForm({
           </label>
           <label className="block">
             <Label>Subcategory</Label>
-            <input value={draft.subcategory} onChange={(e) => set("subcategory", e.target.value)} className={INPUT} style={inputStyle} required />
+            <input
+              value={draft.subcategory}
+              onChange={(e) => set("subcategory", e.target.value)}
+              className={INPUT}
+              style={inputStyle}
+              required
+            />
           </label>
           <label className="block">
             <Label>Tagline</Label>
-            <input value={draft.tagline ?? ""} onChange={(e) => set("tagline", e.target.value || undefined)} className={INPUT} style={inputStyle} />
+            <input
+              value={draft.tagline ?? ""}
+              onChange={(e) => set("tagline", e.target.value || undefined)}
+              className={INPUT}
+              style={inputStyle}
+            />
           </label>
           <label className="block">
             <Label>Classification</Label>
-            <input value={draft.classification ?? ""} onChange={(e) => set("classification", e.target.value || undefined)} className={INPUT} style={inputStyle} />
+            <input
+              value={draft.classification ?? ""}
+              onChange={(e) => set("classification", e.target.value || undefined)}
+              className={INPUT}
+              style={inputStyle}
+            />
           </label>
         </div>
 
@@ -571,13 +633,22 @@ function ProductForm({
                 style={{ background: "linear-gradient(155deg,#f6f6f7,#e4e4e8)" }}
               >
                 {draft.image ? (
-                  <img src={draft.image} alt="" className="max-h-[85%] max-w-[85%] object-contain" />
+                  <img
+                    src={draft.image}
+                    alt=""
+                    className="max-h-[85%] max-w-[85%] object-contain"
+                  />
                 ) : (
-                  <span className="text-[10px]" style={{ color: "#9b9ba3" }}>none</span>
+                  <span className="text-[10px]" style={{ color: "#9b9ba3" }}>
+                    none
+                  </span>
                 )}
               </div>
               <div className="min-w-0">
-                <label className="inline-block cursor-pointer rounded-full px-3.5 py-2 text-[12.5px] font-semibold" style={{ background: "var(--vkt-red-soft)", color: "var(--vkt-red-hot)" }}>
+                <label
+                  className="inline-block cursor-pointer rounded-full px-3.5 py-2 text-[12.5px] font-semibold"
+                  style={{ background: "var(--vkt-red-soft)", color: "var(--vkt-eyebrow)" }}
+                >
                   {uploading === "image" ? "Uploading…" : "Upload image"}
                   <input
                     type="file"
@@ -591,7 +662,12 @@ function ProductForm({
                   />
                 </label>
                 {draft.image ? (
-                  <button type="button" onClick={() => set("image", null)} className="ml-2 text-[12px] font-medium" style={{ color: "var(--vkt-text-faint)" }}>
+                  <button
+                    type="button"
+                    onClick={() => set("image", null)}
+                    className="ml-2 text-[12px] font-medium"
+                    style={{ color: "var(--vkt-text-faint)" }}
+                  >
                     Remove
                   </button>
                 ) : null}
@@ -600,7 +676,7 @@ function ProductForm({
                   onClick={() => void findImages()}
                   disabled={ai !== null}
                   className="mt-2 block text-[12px] font-semibold disabled:opacity-50"
-                  style={{ color: "var(--vkt-red-hot)" }}
+                  style={{ color: "var(--vkt-eyebrow)" }}
                 >
                   {ai === "images" ? "Searching…" : "Find photos online"}
                 </button>
@@ -611,7 +687,10 @@ function ProductForm({
           <div className="rounded-2xl border p-3" style={{ borderColor: "var(--vkt-line)" }}>
             <Label>Brochure (PDF)</Label>
             <div className="flex items-center gap-3">
-              <label className="inline-block cursor-pointer rounded-full px-3.5 py-2 text-[12.5px] font-semibold" style={{ background: "var(--vkt-red-soft)", color: "var(--vkt-red-hot)" }}>
+              <label
+                className="inline-block cursor-pointer rounded-full px-3.5 py-2 text-[12.5px] font-semibold"
+                style={{ background: "var(--vkt-red-soft)", color: "var(--vkt-eyebrow)" }}
+              >
                 {uploading === "brochure" ? "Uploading…" : "Upload PDF"}
                 <input
                   type="file"
@@ -625,18 +704,40 @@ function ProductForm({
                 />
               </label>
               {draft.brochureUrl ? (
-                <span className="flex min-w-0 items-center gap-2 text-[12px]" style={{ color: "var(--vkt-text-muted)" }}>
-                  <a href={draft.brochureUrl} target="_blank" rel="noopener noreferrer" className="truncate underline">
+                <span
+                  className="flex min-w-0 items-center gap-2 text-[12px]"
+                  style={{ color: "var(--vkt-text-muted)" }}
+                >
+                  <a
+                    href={draft.brochureUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="truncate underline"
+                  >
                     {draft.brochureUrl.split("/").pop()}
                   </a>
-                  <button type="button" aria-label="Remove brochure" onClick={() => set("brochureUrl", null)} style={{ color: "var(--vkt-text-faint)" }}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-3.5 w-3.5">
+                  <button
+                    type="button"
+                    aria-label="Remove brochure"
+                    onClick={() => set("brochureUrl", null)}
+                    style={{ color: "var(--vkt-text-faint)" }}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      className="h-3.5 w-3.5"
+                    >
                       <path d="M18 6L6 18M6 6l12 12" />
                     </svg>
                   </button>
                 </span>
               ) : (
-                <span className="text-[12px]" style={{ color: "var(--vkt-text-faint)" }}>none</span>
+                <span className="text-[12px]" style={{ color: "var(--vkt-text-faint)" }}>
+                  none
+                </span>
               )}
             </div>
           </div>
@@ -647,7 +748,12 @@ function ProductForm({
           <div className="mt-4 rounded-2xl border p-3" style={{ borderColor: "var(--vkt-line)" }}>
             <div className="flex items-center justify-between">
               <Label>Pick a photo — it downloads into your site</Label>
-              <button type="button" onClick={() => setCandidates(null)} className="text-[12px]" style={{ color: "var(--vkt-text-faint)" }}>
+              <button
+                type="button"
+                onClick={() => setCandidates(null)}
+                className="text-[12px]"
+                style={{ color: "var(--vkt-text-faint)" }}
+              >
                 Clear
               </button>
             </div>
@@ -662,12 +768,19 @@ function ProductForm({
                   className="aspect-square overflow-hidden rounded-xl border transition-transform duration-150 active:scale-95 disabled:opacity-50"
                   style={{ borderColor: "var(--vkt-line)", background: "#fff" }}
                 >
-                  <img src={c.thumbnail} alt="" loading="lazy" className="h-full w-full object-contain" />
+                  <img
+                    src={c.thumbnail}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-contain"
+                  />
                 </button>
               ))}
             </div>
             <p className="mt-2 text-[11px]" style={{ color: "var(--vkt-text-faint)" }}>
-              {ai === "save" ? "Saving photo…" : "Real photos from the web — make sure you have the right to use the one you choose."}
+              {ai === "save"
+                ? "Saving photo…"
+                : "Real photos from the web — make sure you have the right to use the one you choose."}
             </p>
           </div>
         ) : null}
@@ -695,18 +808,25 @@ function ProductForm({
         </div>
 
         {error ? (
-          <p className="mt-4 text-[13px] font-medium" style={{ color: "var(--vkt-red-hot)" }}>{error}</p>
+          <p className="mt-4 text-[13px] font-medium" style={{ color: "var(--vkt-eyebrow)" }}>
+            {error}
+          </p>
         ) : null}
 
         <div className="mt-6 flex items-center justify-end gap-3">
-          <button type="button" onClick={onClose} className="glass rounded-full px-5 py-2.5 text-[13.5px] font-semibold" style={{ borderRadius: 999 }}>
+          <button
+            type="button"
+            onClick={onClose}
+            className="glass rounded-full px-5 py-2.5 text-[13.5px] font-semibold"
+            style={{ borderRadius: 999 }}
+          >
             Cancel
           </button>
           <button
             type="submit"
             disabled={busy || uploading !== null}
             className="rounded-full px-6 py-2.5 text-[13.5px] font-semibold text-white transition-transform duration-150 active:scale-[0.97] disabled:opacity-50"
-            style={{ background: "var(--vkt-red)", boxShadow: "0 4px 20px rgba(176,30,36,0.35)" }}
+            style={{ background: "var(--vkt-red)", boxShadow: "0 1px 2px rgba(0,0,0,0.18)" }}
           >
             {busy ? "Saving…" : "Save product"}
           </button>
@@ -723,10 +843,18 @@ function Dashboard({ onLogout, devNoAuth }: { onLogout: () => void; devNoAuth: b
   const [patches, setPatches] = useState<Record<string, "edited">>({});
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | "All">("All");
+  /* 140 products in one flat list is unusable — these narrow it to the handful
+     you actually came to change. `coverage` is the one that earns its place:
+     "which products still have no datasheet / no 3D" was previously a question
+     you could only answer by scrolling. */
+  const [subcategory, setSubcategory] = useState<string>("All");
+  const [coverage, setCoverage] = useState<"all" | "noBrochure" | "no3d" | "auto">("all");
+  const [sort, setSort] = useState<"name" | "brand" | "category">("name");
+  const [grouped, setGrouped] = useState(true);
+  const [tab, setTab] = useState<"products" | "trash" | "coverage">("products");
   const [editing, setEditing] = useState<{ product: Product; isNew: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [trash, setTrash] = useState<TrashItem[]>([]);
-  const [showTrash, setShowTrash] = useState(false);
 
   const loadTrash = useCallback(async () => {
     try {
@@ -756,21 +884,82 @@ function Dashboard({ onLogout, devNoAuth }: { onLogout: () => void; devNoAuth: b
   }, [load, loadTrash]);
 
   // Known categories first, then any admin-created ones present in the data.
-  const categories = useMemo(
-    () => categoriesForList(products ?? []),
-    [products],
-  );
+  const categories = useMemo(() => categoriesForList(products ?? []), [products]);
+
+  /* Subcategories of the chosen category only — offering all 25 at once when
+     you have already picked "DMR" is noise. */
+  const subcategories = useMemo(() => {
+    if (!products) return [];
+    const pool = category === "All" ? products : products.filter((p) => p.category === category);
+    return [...new Set(pool.map((p) => p.subcategory).filter(Boolean))].sort();
+  }, [products, category]);
 
   const visible = useMemo(() => {
     if (!products) return [];
     const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return products.filter((p) => {
+    const out = products.filter((p) => {
       if (category !== "All" && p.category !== category) return false;
+      if (subcategory !== "All" && p.subcategory !== subcategory) return false;
+      if (coverage === "noBrochure" && p.brochureUrl) return false;
+      if (coverage === "no3d" && p.model3d) return false;
+      if (coverage === "auto" && !p.isAutoGenerated) return false;
       if (tokens.length === 0) return true;
       const hay = `${p.name} ${p.brand} ${p.category} ${p.subcategory} ${p.id}`.toLowerCase();
       return tokens.every((t) => hay.includes(t));
     });
-  }, [products, query, category]);
+    const by = (a: Product, b: Product) =>
+      sort === "brand"
+        ? (a.brand || "~").localeCompare(b.brand || "~") || a.name.localeCompare(b.name)
+        : sort === "category"
+          ? `${a.category}${a.subcategory}`.localeCompare(`${b.category}${b.subcategory}`) ||
+            a.name.localeCompare(b.name)
+          : a.name.localeCompare(b.name);
+    const groupKey = (p: Product) => `${p.category} · ${p.subcategory || "Other"}`;
+    return [...out].sort((a, b) =>
+      grouped ? groupKey(a).localeCompare(groupKey(b)) || by(a, b) : by(a, b),
+    );
+  }, [products, query, category, subcategory, coverage, sort, grouped]);
+
+  /* Grouped view: one collapsible section per category · subcategory, so a
+     140-row wall becomes ~25 headed groups you can scan. */
+  const groups = useMemo(() => {
+    const m = new Map<string, Product[]>();
+    for (const p of visible) {
+      const k = `${p.category} · ${p.subcategory || "Other"}`;
+      const arr = m.get(k);
+      if (arr) arr.push(p);
+      else m.set(k, [p]);
+    }
+    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  }, [visible]);
+
+  /* Coverage tab numbers, computed once from the live merged catalog rather
+     than hardcoded, so they cannot drift from reality. */
+  const stats = useMemo(() => {
+    const all = products ?? [];
+    const HANDHELD = new Set([
+      "Handsets",
+      "Handset Terminals",
+      "PoC Radios",
+      "Hytera",
+      "Aspera",
+      "Skyfone",
+      "Access",
+      "AirMob",
+      "Kenwee",
+      "Kenwood",
+      "I-Comm",
+    ]);
+    const hand = all.filter((p) => HANDHELD.has(p.subcategory));
+    return {
+      total: all.length,
+      brochure: all.filter((p) => p.brochureUrl).length,
+      model3d: all.filter((p) => p.model3d).length,
+      auto: all.filter((p) => p.isAutoGenerated).length,
+      handheld: hand.length,
+      handheld3d: hand.filter((p) => p.model3d).length,
+    };
+  }, [products]);
 
   async function remove(p: Product) {
     if (!window.confirm(`Move "${p.name}" to Trash? You can restore it within 30 days.`)) return;
@@ -808,7 +997,8 @@ function Dashboard({ onLogout, devNoAuth }: { onLogout: () => void; devNoAuth: b
   }
 
   async function reset(p: Product) {
-    if (!window.confirm(`Discard admin edits to "${p.name}" and restore the original entry?`)) return;
+    if (!window.confirm(`Discard admin edits to "${p.name}" and restore the original entry?`))
+      return;
     try {
       await api(`/api/admin/products/${encodeURIComponent(p.id)}`, {
         method: "PATCH",
@@ -834,14 +1024,23 @@ function Dashboard({ onLogout, devNoAuth }: { onLogout: () => void; devNoAuth: b
           className="mb-6 flex items-center gap-3 rounded-2xl p-4"
           style={{ background: "var(--vkt-red-soft)", border: "1px solid var(--vkt-red)" }}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0" style={{ color: "var(--vkt-red-hot)" }}>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-5 w-5 shrink-0"
+            style={{ color: "var(--vkt-eyebrow)" }}
+          >
             <path d="M12 9v4M12 17h.01M10.3 3.9l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0z" />
           </svg>
           <p className="text-[13px] leading-snug" style={{ color: "var(--vkt-text)" }}>
-            <span className="font-semibold">Login is disabled for testing.</span>{" "}
-            Anyone who reaches this page can edit products. Set{" "}
-            <code>ADMIN_DEV_NO_AUTH=false</code> in <code>app/.env.local</code> to
-            re-enable the password. (This bypass only works in local dev — never in a deployed build.)
+            <span className="font-semibold">Login is disabled for testing.</span> Anyone who reaches
+            this page can edit products. Set <code>ADMIN_DEV_NO_AUTH=false</code> in{" "}
+            <code>app/.env.local</code> to re-enable the password. (This bypass only works in local
+            dev — never in a deployed build.)
           </p>
         </div>
       ) : null}
@@ -849,7 +1048,7 @@ function Dashboard({ onLogout, devNoAuth }: { onLogout: () => void; devNoAuth: b
       {/* header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs tracking-[0.3em]" style={{ color: "var(--vkt-red-hot)" }}>
+          <p className="font-mono text-xs tracking-[0.3em]" style={{ color: "var(--vkt-eyebrow)" }}>
             CONTROL ROOM
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Product admin</h1>
@@ -862,73 +1061,171 @@ function Dashboard({ onLogout, devNoAuth }: { onLogout: () => void; devNoAuth: b
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => {
-              setShowTrash((v) => !v);
-              void loadTrash();
-            }}
-            className="glass inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[13.5px] font-semibold"
-            style={{
-              borderRadius: 999,
-              ...(showTrash ? { background: "var(--vkt-red-soft)", color: "var(--vkt-red-hot)" } : null),
-            }}
-            aria-pressed={showTrash}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-[16px] w-[16px]">
-              <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
-            </svg>
-            Trash
-            {trash.length > 0 ? (
-              <span className="rounded-full px-1.5 text-[11px] font-bold" style={{ background: "var(--vkt-red)", color: "#fff" }}>
-                {trash.length}
-              </span>
-            ) : null}
-          </button>
-          <button
-            type="button"
             onClick={() => setEditing({ product: EMPTY, isNew: true })}
             className="rounded-full px-5 py-2.5 text-[13.5px] font-semibold text-white transition-transform duration-150 active:scale-95"
-            style={{ background: "var(--vkt-red)", boxShadow: "0 4px 20px rgba(176,30,36,0.35)" }}
+            style={{ background: "var(--vkt-red)", boxShadow: "0 1px 2px rgba(0,0,0,0.18)" }}
           >
             + Add product
           </button>
           {!devNoAuth ? (
-            <button type="button" onClick={logout} className="glass rounded-full px-5 py-2.5 text-[13.5px] font-semibold" style={{ borderRadius: 999 }}>
+            <button
+              type="button"
+              onClick={logout}
+              className="glass rounded-full px-5 py-2.5 text-[13.5px] font-semibold"
+              style={{ borderRadius: 999 }}
+            >
               Sign out
             </button>
           ) : null}
         </div>
       </div>
 
-      {/* toolbar */}
-      <div className="glass mt-6 flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search name, brand, id…"
-          className={INPUT + " sm:flex-1"}
-          style={inputStyle}
-          aria-label="Search products"
-        />
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value as Category | "All")}
-          className={INPUT + " sm:w-64"}
-          style={inputStyle}
-          aria-label="Filter by category"
-        >
-          <option value="All" style={optionStyle}>All categories</option>
-          {categories.map((c) => (
-            <option key={c} value={c} style={optionStyle}>{c}</option>
+      {/* tabs — Trash and Coverage used to be a toggle and a thing you counted
+          by hand; each is now its own view so the Products tab stays a list of
+          products and nothing else. Scrolls horizontally on narrow screens
+          rather than wrapping into a second row. */}
+      <div className="mt-6 -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div className="glass inline-flex gap-1 rounded-full p-1">
+          {(
+            [
+              ["products", `Products${products ? ` (${products.length})` : ""}`],
+              ["trash", `Trash${trash.length ? ` (${trash.length})` : ""}`],
+              ["coverage", "Coverage"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                setTab(id);
+                if (id === "trash") void loadTrash();
+              }}
+              className="shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors"
+              style={
+                tab === id
+                  ? { background: "var(--vkt-red)", color: "#fff" }
+                  : { color: "var(--vkt-text-muted)" }
+              }
+              aria-pressed={tab === id}
+            >
+              {label}
+            </button>
           ))}
-        </select>
+        </div>
       </div>
 
+      {/* toolbar — only meaningful on the Products tab */}
+      {tab === "products" ? (
+        <div className="glass mt-4 flex flex-col gap-3 p-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search name, brand, id…"
+              className={INPUT + " sm:flex-1"}
+              style={inputStyle}
+              aria-label="Search products"
+            />
+            <select
+              value={category}
+              onChange={(e) => {
+                setCategory(e.target.value as Category | "All");
+                setSubcategory("All");
+              }}
+              className={INPUT + " sm:w-52"}
+              style={inputStyle}
+              aria-label="Filter by category"
+            >
+              <option value="All" style={optionStyle}>
+                All categories
+              </option>
+              {categories.map((c) => (
+                <option key={c} value={c} style={optionStyle}>
+                  {c}
+                </option>
+              ))}
+            </select>
+            <select
+              value={subcategory}
+              onChange={(e) => setSubcategory(e.target.value)}
+              className={INPUT + " sm:w-52"}
+              style={inputStyle}
+              aria-label="Filter by subcategory"
+            >
+              <option value="All" style={optionStyle}>
+                All subcategories
+              </option>
+              {subcategories.map((c) => (
+                <option key={c} value={c} style={optionStyle}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <select
+              value={coverage}
+              onChange={(e) => setCoverage(e.target.value as typeof coverage)}
+              className={INPUT + " sm:w-64"}
+              style={inputStyle}
+              aria-label="Filter by what is missing"
+            >
+              <option value="all" style={optionStyle}>
+                Everything
+              </option>
+              <option value="noBrochure" style={optionStyle}>
+                Missing a brochure
+              </option>
+              <option value="no3d" style={optionStyle}>
+                Missing a 3D model
+              </option>
+              <option value="auto" style={optionStyle}>
+                AI-compiled sheet
+              </option>
+            </select>
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as typeof sort)}
+              className={INPUT + " sm:w-44"}
+              style={inputStyle}
+              aria-label="Sort"
+            >
+              <option value="name" style={optionStyle}>
+                Sort by name
+              </option>
+              <option value="brand" style={optionStyle}>
+                Sort by brand
+              </option>
+              <option value="category" style={optionStyle}>
+                Sort by category
+              </option>
+            </select>
+            <button
+              type="button"
+              onClick={() => setGrouped((v) => !v)}
+              className="glass shrink-0 rounded-full px-4 py-2.5 text-[13px] font-semibold"
+              style={{ borderRadius: 999 }}
+              aria-pressed={grouped}
+            >
+              {grouped ? "Grouped" : "Flat list"}
+            </button>
+            <p className="text-[12.5px] sm:ml-auto" style={{ color: "var(--vkt-text-faint)" }}>
+              {visible.length} shown
+              {visible.length !== (products?.length ?? 0) ? ` of ${products?.length ?? 0}` : ""}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       {error ? (
-        <p className="mt-4 text-[13.5px] font-medium" style={{ color: "var(--vkt-red-hot)" }}>{error}</p>
+        <p className="mt-4 text-[13.5px] font-medium" style={{ color: "var(--vkt-eyebrow)" }}>
+          {error}
+        </p>
       ) : null}
 
       {/* trash */}
-      {showTrash ? (
+      {tab === "trash" ? (
         <div className="glass mt-6 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-[15px] font-semibold">Trash</h2>
@@ -943,21 +1240,36 @@ function Dashboard({ onLogout, devNoAuth }: { onLogout: () => void; devNoAuth: b
           ) : (
             <div className="mt-4 flex flex-col gap-2">
               {trash.map((item) => (
-                <div key={item.id} className="flex items-center gap-3 rounded-2xl p-2.5" style={{ border: "1px solid var(--vkt-line)" }}>
+                <div
+                  key={item.id}
+                  className="flex items-center gap-3 rounded-2xl p-2.5"
+                  style={{ border: "1px solid var(--vkt-line)" }}
+                >
                   <div
                     className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg"
                     style={{ background: "linear-gradient(155deg,#f6f6f7,#e4e4e8)" }}
                   >
                     {item.image ? (
-                      <img src={item.image} alt="" loading="lazy" className="max-h-[82%] max-w-[82%] object-contain" />
+                      <img
+                        src={item.image}
+                        alt=""
+                        loading="lazy"
+                        className="max-h-[82%] max-w-[82%] object-contain"
+                      />
                     ) : (
-                      <span className="text-[8px]" style={{ color: "#9b9ba3" }}>no image</span>
+                      <span className="text-[8px]" style={{ color: "#9b9ba3" }}>
+                        no image
+                      </span>
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14px] font-semibold">{item.name}</p>
-                    <p className="mt-0.5 truncate text-[12px]" style={{ color: "var(--vkt-text-faint)" }}>
-                      {[item.category, item.subcategory].filter(Boolean).join(" · ")} · {item.daysLeft} day{item.daysLeft === 1 ? "" : "s"} left
+                    <p
+                      className="mt-0.5 truncate text-[12px]"
+                      style={{ color: "var(--vkt-text-faint)" }}
+                    >
+                      {[item.category, item.subcategory].filter(Boolean).join(" · ")} ·{" "}
+                      {item.daysLeft} day{item.daysLeft === 1 ? "" : "s"} left
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
@@ -965,7 +1277,7 @@ function Dashboard({ onLogout, devNoAuth }: { onLogout: () => void; devNoAuth: b
                       type="button"
                       onClick={() => void restore(item)}
                       className="rounded-full px-3.5 py-2 text-[12.5px] font-semibold"
-                      style={{ background: "var(--vkt-red-soft)", color: "var(--vkt-red-hot)" }}
+                      style={{ background: "var(--vkt-red-soft)", color: "var(--vkt-eyebrow)" }}
                     >
                       Restore
                     </button>
@@ -985,8 +1297,62 @@ function Dashboard({ onLogout, devNoAuth }: { onLogout: () => void; devNoAuth: b
         </div>
       ) : null}
 
+      {/* coverage — the numbers the user kept asking for, computed live from the
+          merged catalog so they can never drift from what is actually shipped */}
+      {tab === "coverage" && products ? (
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {(
+            [
+              ["Brochures", stats.brochure, stats.total, "products with a datasheet"],
+              ["3D models", stats.model3d, stats.total, "products with a 3D preview"],
+              ["Walkie-talkies with 3D", stats.handheld3d, stats.handheld, "handhelds only"],
+              ["AI-compiled sheets", stats.auto, stats.total, "flagged, not real datasheets"],
+            ] as const
+          ).map(([label, have, of, note]) => (
+            <div key={label} className="glass p-5">
+              <p
+                className="font-mono text-[10.5px] tracking-[0.24em]"
+                style={{ color: "var(--vkt-eyebrow)" }}
+              >
+                {label.toUpperCase()}
+              </p>
+              <p className="mt-2 text-3xl font-bold tabular-nums">
+                {have}
+                <span
+                  className="text-[16px] font-medium"
+                  style={{ color: "var(--vkt-text-faint)" }}
+                >
+                  {" / "}
+                  {of}
+                </span>
+              </p>
+              <div
+                className="mt-3 h-1.5 overflow-hidden rounded-full"
+                style={{ background: "var(--vkt-line)" }}
+              >
+                <div
+                  className="h-full rounded-full"
+                  style={{ width: `${of ? (have / of) * 100 : 0}%`, background: "var(--vkt-red)" }}
+                />
+              </div>
+              <p className="mt-2 text-[12.5px]" style={{ color: "var(--vkt-text-muted)" }}>
+                {note}
+              </p>
+            </div>
+          ))}
+          <div className="glass p-5 sm:col-span-2 lg:col-span-3">
+            <p className="text-[13.5px]" style={{ color: "var(--vkt-text-muted)" }}>
+              Use the Products tab&rsquo;s &ldquo;Missing a brochure&rdquo; or &ldquo;Missing a 3D
+              model&rdquo; filter to work through the gaps. Generic component types (antennas,
+              filters, accessories) have no manufacturer datasheet to find, so they are expected to
+              stay empty.
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       {/* list */}
-      {!products ? (
+      {tab !== "products" ? null : !products ? (
         <div className="mt-10 flex flex-col gap-3">
           {[0, 1, 2, 3, 4].map((i) => (
             <div key={i} className="shimmer h-16 rounded-2xl" />
@@ -994,61 +1360,100 @@ function Dashboard({ onLogout, devNoAuth }: { onLogout: () => void; devNoAuth: b
         </div>
       ) : (
         <div className="mt-6 flex flex-col gap-2">
-          {visible.map((p) => (
-            <div key={p.id} className="glass flex items-center gap-3 p-2.5 sm:gap-4 sm:p-3">
-              <div
-                className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl sm:h-16 sm:w-16"
-                style={{ background: "linear-gradient(155deg,#f6f6f7,#e4e4e8)" }}
-              >
-                {p.image ? (
-                  <img src={p.image} alt="" loading="lazy" className="max-h-[82%] max-w-[82%] object-contain" />
-                ) : (
-                  <span className="text-[9px]" style={{ color: "#9b9ba3" }}>no image</span>
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="truncate text-[14.5px] font-semibold">{p.name}</p>
-                  {p.isAutoGenerated ? <Badge tone="red">AUTO-GENERATED</Badge> : null}
-                  {patches[p.id] === "edited" ? <Badge tone="neutral">EDITED</Badge> : null}
-                </div>
-                <p className="mt-0.5 truncate text-[12px]" style={{ color: "var(--vkt-text-faint)" }}>
-                  {[p.brand, p.category, p.subcategory].filter(Boolean).join(" · ")}
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setEditing({ product: p, isNew: false })}
-                  className="rounded-full px-3.5 py-2 text-[12.5px] font-semibold"
-                  style={{ background: "var(--vkt-red-soft)", color: "var(--vkt-red-hot)" }}
-                >
-                  Edit
-                </button>
-                {patches[p.id] === "edited" ? (
-                  <button
-                    type="button"
-                    onClick={() => void reset(p)}
-                    className="hidden rounded-full px-3 py-2 text-[12.5px] font-medium sm:block"
-                    style={{ color: "var(--vkt-text-muted)" }}
+          {visible.map((p, i) => {
+            const gk = `${p.category} · ${p.subcategory || "Other"}`;
+            const prev =
+              i > 0
+                ? `${visible[i - 1].category} · ${visible[i - 1].subcategory || "Other"}`
+                : null;
+            const head = grouped && gk !== prev;
+            const count = grouped
+              ? visible.filter((x) => `${x.category} · ${x.subcategory || "Other"}` === gk).length
+              : 0;
+            return (
+              <Fragment key={p.id}>
+                {head ? (
+                  <p
+                    className="mt-4 px-1 font-mono text-[10.5px] tracking-[0.24em] first:mt-0"
+                    style={{ color: "var(--vkt-eyebrow)" }}
                   >
-                    Reset
-                  </button>
+                    {gk.toUpperCase()} · {count}
+                  </p>
                 ) : null}
-                <button
-                  type="button"
-                  onClick={() => void remove(p)}
-                  aria-label={`Delete ${p.name}`}
-                  className="rounded-full p-2"
-                  style={{ color: "var(--vkt-text-faint)" }}
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-[17px] w-[17px]">
-                    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          ))}
+                <div className="glass flex items-center gap-3 p-2.5 sm:gap-4 sm:p-3">
+                  <div
+                    className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl sm:h-16 sm:w-16"
+                    style={{ background: "linear-gradient(155deg,#f6f6f7,#e4e4e8)" }}
+                  >
+                    {p.image ? (
+                      <img
+                        src={p.image}
+                        alt=""
+                        loading="lazy"
+                        className="max-h-[82%] max-w-[82%] object-contain"
+                      />
+                    ) : (
+                      <span className="text-[9px]" style={{ color: "#9b9ba3" }}>
+                        no image
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate text-[14.5px] font-semibold">{p.name}</p>
+                      {p.isAutoGenerated ? <Badge tone="red">AUTO-GENERATED</Badge> : null}
+                      {patches[p.id] === "edited" ? <Badge tone="neutral">EDITED</Badge> : null}
+                    </div>
+                    <p
+                      className="mt-0.5 truncate text-[12px]"
+                      style={{ color: "var(--vkt-text-faint)" }}
+                    >
+                      {[p.brand, p.category, p.subcategory].filter(Boolean).join(" · ")}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setEditing({ product: p, isNew: false })}
+                      className="rounded-full px-3.5 py-2 text-[12.5px] font-semibold"
+                      style={{ background: "var(--vkt-red-soft)", color: "var(--vkt-eyebrow)" }}
+                    >
+                      Edit
+                    </button>
+                    {patches[p.id] === "edited" ? (
+                      <button
+                        type="button"
+                        onClick={() => void reset(p)}
+                        className="hidden rounded-full px-3 py-2 text-[12.5px] font-medium sm:block"
+                        style={{ color: "var(--vkt-text-muted)" }}
+                      >
+                        Reset
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => void remove(p)}
+                      aria-label={`Delete ${p.name}`}
+                      className="rounded-full p-2"
+                      style={{ color: "var(--vkt-text-faint)" }}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-[17px] w-[17px]"
+                      >
+                        <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </Fragment>
+            );
+          })}
           {visible.length === 0 ? (
             <p className="mt-8 text-center text-[14px]" style={{ color: "var(--vkt-text-muted)" }}>
               No products match.
@@ -1099,10 +1504,12 @@ function AdminPage() {
 
   return (
     <div className="relative min-h-[100svh] overflow-x-clip">
-      <Nav />
       {state === "loading" ? (
         <div className="flex min-h-[70svh] items-center justify-center">
-          <p className="font-mono text-xs tracking-[0.3em]" style={{ color: "var(--vkt-text-faint)" }}>
+          <p
+            className="font-mono text-xs tracking-[0.3em]"
+            style={{ color: "var(--vkt-text-faint)" }}
+          >
             TUNING…
           </p>
         </div>

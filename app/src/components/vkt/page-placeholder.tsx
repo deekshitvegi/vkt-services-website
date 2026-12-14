@@ -7,15 +7,10 @@ export function PagePlaceholder({ title }: { title: string }) {
     <div className="relative min-h-[100svh]">
       <Nav />
       <div className="flex min-h-[100svh] flex-col items-center justify-center px-6 text-center">
-        <p
-          className="font-mono text-xs tracking-[0.3em]"
-          style={{ color: "var(--vkt-red-hot)" }}
-        >
+        <p className="font-mono text-xs tracking-[0.3em]" style={{ color: "var(--vkt-eyebrow)" }}>
           CHANNEL STANDBY
         </p>
-        <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
-          {title}
-        </h1>
+        <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
         <p
           className="mt-4 max-w-md text-[15px] leading-relaxed"
           style={{ color: "var(--vkt-text-muted)" }}
@@ -44,4 +39,3 @@ export function PagePlaceholder({ title }: { title: string }) {
     </div>
   );
 }
-
